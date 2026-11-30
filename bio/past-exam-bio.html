@@ -19,6 +19,18 @@
       background-color: #eff6ff;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
     }
+
+    @media print {
+      body { background: #ffffff !important; }
+      header, #homeView, #quizView, #wrongCenterView, .no-print, #imageManagerModal, #cloudModal, #importModal, #wrongReportModal {
+        display: none !important;
+      }
+      #resultView { display: block !important; }
+      #resultSummaryCard, #tabWeakness, #tabPrompt, #tabReview { display: none !important; }
+      #tabParent { display: block !important; }
+      #parentReportCard { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -162,16 +174,16 @@
       </div>
     </section>
 
-    <!-- ==================== 成績結算與檢討區 ==================== -->
+        <!-- ==================== 成績結算、弱點診斷、家長報告與 AI 補強提示詞區 ==================== -->
     <section id="resultView" class="hidden space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center relative overflow-hidden">
-        <div class="inline-block px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold mb-2" id="resultSubtitle">測驗完成</div>
+      <div id="resultSummaryCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 text-center relative overflow-hidden">
+        <div class="inline-block px-3 py-1 rounded-full bg-teal-50 text-teal-800 border-teal-200 border text-xs font-bold mb-2" id="resultSubtitle">測驗完成・智慧診斷已生成</div>
         <h2 class="text-2xl font-black text-slate-800" id="resultTitle">測驗標題</h2>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto my-6">
-          <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
-            <div class="text-xs text-teal-700 font-bold">百分制換算總分</div>
-            <div id="resultScore100" class="text-3xl font-black text-teal-600 mt-1">100</div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <div class="text-xs text-emerald-700 font-bold">百分制換算總分</div>
+            <div id="resultScore100" class="text-3xl font-black text-emerald-600 mt-1">100</div>
           </div>
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
             <div class="text-xs text-slate-500 font-bold">原卷原始得分</div>
@@ -179,7 +191,7 @@
           </div>
           <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4">
             <div class="text-xs text-blue-700 font-bold">答對題數</div>
-            <div id="resultCorrectCount" class="text-2xl font-black text-blue-600 mt-1">50 / 50</div>
+            <div id="resultCorrectCount" class="text-2xl font-black text-blue-600 mt-1">40 / 40</div>
           </div>
           <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
             <div class="text-xs text-amber-700 font-bold">作答耗時</div>
@@ -191,23 +203,97 @@
           ☁️ 雲端同步狀態準備中...
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button onclick="goHome()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 no-print">
+          <button onclick="goHome()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
             🏠 返回首頁
           </button>
-          <button onclick="retryCurrentQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+          <button onclick="retryCurrentQuiz()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
             🔄 重新測驗本卷
           </button>
-          <button id="reviewWrongOnlyBtn" onclick="toggleReviewFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-5 py-2.5 rounded-xl text-sm transition">
-            🔍 只看錯題檢討
+          <button id="drillAllWeakBtn" onclick="drillAllWeakConcepts()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition shadow-sm">
+            🔥 弱點概念集中特訓
           </button>
-          <button onclick="openWrongCenter()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-5 py-2.5 rounded-xl text-sm transition">
+          <button onclick="openWrongCenter()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-2.5 rounded-xl text-sm transition">
             📕 進入錯題複習中心
           </button>
         </div>
       </div>
 
-      <div id="reviewContainer" class="space-y-4"></div>
+      <!-- 四大診斷功能切換頁籤 -->
+      <div class="bg-slate-200/80 p-1.5 rounded-2xl flex flex-wrap gap-1.5 justify-center no-print">
+        <button id="tabBtn-weakness" onclick="switchResultTab('weakness')" class="px-4 py-2.5 rounded-xl text-sm font-black bg-teal-600 text-white shadow-sm transition">
+          🔍 弱點分析與學習引導
+        </button>
+        <button id="tabBtn-parent" onclick="switchResultTab('parent')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+          👨‍👩‍👧‍👦 家長報告
+        </button>
+        <button id="tabBtn-prompt" onclick="switchResultTab('prompt')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+          🚀 AI 極速提分提示詞
+        </button>
+        <button id="tabBtn-review" onclick="switchResultTab('review')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition">
+          📝 逐題詳細解析
+        </button>
+      </div>
+
+      <!-- 頁籤 1：弱點分析與學習引導 -->
+      <div id="tabWeakness" class="space-y-6">
+        <div>
+          <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
+            <span>📊 各核心概念精熟度診斷</span>
+          </h3>
+          <div id="conceptStatsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div>
+          <h3 class="text-base font-black text-slate-800 mb-3 flex items-center gap-2">
+            <span>🧭 針對不熟概念的學習引導與加強計畫</span>
+          </h3>
+          <div id="guidanceContainer" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- 頁籤 2：家長報告 -->
+      <div id="tabParent" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center gap-3 no-print">
+          <button onclick="copyParentReportText()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            📋 一鍵複製家長報告（貼至 LINE / 訊息）
+          </button>
+          <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            🖨️ 列印 / 另存 PDF 報告
+          </button>
+          <span id="parentCopyToast" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            ✅ 家長報告已複製到剪貼簿！
+          </span>
+        </div>
+        <div id="parentReportCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8"></div>
+      </div>
+
+      <!-- 頁籤 3：AI 極速提分補強提示詞 -->
+      <div id="tabPrompt" class="hidden space-y-4">
+        <div class="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-sm text-violet-950 leading-relaxed">
+          <strong>💡 使用說明：</strong>系統已自動將本次測驗成績、各核心概念精熟度，以及<strong>每一題答錯的題幹、你的誤選與標準解析</strong>，封裝進<strong>「錯因診斷 → 費曼學習法 → 主動回憶變式特訓 → 考前 5 分鐘速查表」</strong>完整提示詞中。複製後貼到 Gemini / Claude / ChatGPT 即可開始 1 對 1 極速提分特訓！
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="copyAIPromptText()" class="bg-violet-700 hover:bg-violet-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-sm transition">
+            📋 一鍵複製完整 AI 補強提示詞
+          </button>
+          <span id="promptCopyToast" class="hidden text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            ✅ 完整提示詞已複製！請直接貼到 AI 對話框送出
+          </span>
+        </div>
+        <textarea id="aiPromptTextarea" rows="15" readonly class="w-full bg-slate-900 text-emerald-200 rounded-2xl p-4 font-mono text-xs md:text-sm leading-relaxed border border-slate-700 focus:outline-none"></textarea>
+      </div>
+
+      <!-- 頁籤 4：逐題詳細解析 -->
+      <div id="tabReview" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-5 py-3">
+          <span class="text-sm font-bold text-slate-700">📝 本次試卷逐題對照與詳解</span>
+          <button id="reviewWrongOnlyBtn" onclick="toggleReviewFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-4 py-1.5 rounded-xl text-xs transition">
+            🔍 只看錯題檢討
+          </button>
+        </div>
+        <div id="reviewContainer" class="space-y-4"></div>
+      </div>
     </section>
 
     <!-- ==================== 錯題複習中心 ==================== -->
@@ -224,6 +310,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="startWrongQuiz('ALL')" id="startAllWrongQuizBtn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition flex items-center gap-1.5">
             <span>🚀 開始錯題重練測驗</span>
+          </button>
+          <button onclick="generateDiagnosticFromWrongBank()" class="bg-violet-600 hover:bg-violet-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm transition flex items-center gap-1.5">
+            <span>🧠 錯題弱點診斷＋家長報告／AI提示詞</span>
           </button>
           <button onclick="goHome()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
             🏠 返回首頁
@@ -405,6 +494,12 @@
       WRONG_RECORDS: "bio_wrong_records_v1",
       GAS_URL: "bio_gas_url_v1"
     };
+
+    function typesetMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       loadFromStorage();
@@ -1050,6 +1145,8 @@
       showWrongOnlyInReview = false;
       document.getElementById("reviewWrongOnlyBtn").textContent = "🔍 只看錯題檢討";
       renderReviewList();
+      const diagData = buildDiagnosticData(currentQuizQuestions, userAnswers, currentQuizConfig.title, timeStr, correctCount, score100);
+      renderDiagnosticSuite(diagData);
 
       uploadScoreToCloud({
         quizName: currentQuizConfig.title,
@@ -1092,6 +1189,7 @@
               <span class="font-bold text-sm px-2.5 py-0.5 rounded-lg ${isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
                 第 ${displayNum} 題・${isCorrect ? "✅ 答對" : "❌ 答錯"}
               </span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">📌 ${inferConcept(item)}</span>
               <span class="text-xs text-slate-400">${item.school} 原第${item.num}題</span>
             </div>
             <div class="text-xs font-bold">
@@ -1432,6 +1530,831 @@
         closeImportModal();
       }
     }
+
+    // ==================== 智慧弱點診斷、家長報告與 AI 極速提分提示詞引擎 ====================
+    const BUILTIN_CONCEPT_GUIDES = {
+      // --- 生物 ---
+      "養分與食物能量測定": {
+        summary: "醣類、蛋白質、脂質可提供能量（1g 分別約 4、4、9 大卡）；水、礦物質、維生素不提供能量但維持生理機能；碘液測澱粉（黃褐→藍黑）、本氏液隔水加熱測糖（藍→綠黃橙紅）。",
+        trap: "常忘記本氏液必須「隔水加熱」才會變色，或誤以為維生素、礦物質能產生熱量。",
+        steps: [
+          "整理『三大產能養分 vs 三大非產能養分』對照表，背熟每公克大卡數。",
+          "畫出本氏液與碘液的『試劑原色 → 陽性反應顏色 → 是否需加熱』比較表。",
+          "重練本概念錯題，先圈出題目測的是澱粉還是葡萄糖。"
+        ]
+      },
+      "酵素的性質與實驗變因": {
+        summary: "酵素主要成分為蛋白質，具專一性與重複利用性；受溫度與酸鹼值影響（胃蛋白酶適酸性、唾液澱粉酶適中性、腸液適弱鹼性），高溫會永久破壞活性，低溫僅暫時抑制。",
+        trap: "常把「低溫（0℃）回溫後可恢復活性」與「高溫煮沸（90℃以上）永久變性」混淆。",
+        steps: [
+          "畫出『溫度 vs 酵素活性』曲線圖，標註 0℃ 暫停、37℃ 最佳、>70℃ 永久破壞。",
+          "練習實驗題時先找『控制變因』與『操作變因』，確認試管是否先煮沸或加酸鹼。",
+          "點擊下方「立即特訓此概念」連刷酵素實驗題直到全對。"
+        ]
+      },
+      "光合作用與葉片構造": {
+        summary: "光合作用分「光反應」（葉綠體吸收太陽能分解水產生氧氣）與「碳反應/暗反應」（利用能量將二氧化碳轉為葡萄糖，再轉成澱粉儲存）；葉片角質層防水、氣孔由保衛細胞控制進出。",
+        trap: "常誤以為碳反應只能在黑暗中進行（其實有光無光皆可，但需光反應提供能量），或搞混酒精隔水加熱脫色的目的（溶出葉綠素）。",
+        steps: [
+          "默寫光合作用完整流程圖，標出原料（水、CO₂）與產物（O₂、葡萄糖）的進出通道。",
+          "背熟葉片澱粉測定 4 步驟：沸水軟化 → 酒精隔水加熱脫色 → 熱水漂洗 → 滴碘液。",
+          "重做光合作用實驗對照組題型。"
+        ]
+      },
+      "植物的運輸作用": {
+        summary: "維管束內側「木質部」由下往上單向運輸水分與礦物質（動力為蒸散作用）；外側「韌皮部」由上往下或由下往上雙向運輸養分；木本植物形成層可逐年增粗形成年輪。",
+        trap: "環狀剝皮去除的是韌皮部（養分無法下送至根部導致根死），常誤以為是木質部被破壞。",
+        steps: [
+          "記憶口訣：『內木水向上、外韌養雙向』，並畫出雙子葉莖橫切面排列位置。",
+          "理解蒸散作用與氣孔開閉的關係（缺水時保衛細胞萎縮、氣孔關閉）。",
+          "針對維管束與環狀剝皮題目進行集中特訓。"
+        ]
+      },
+      "人體的消化系統與吸收": {
+        summary: "消化道依序為口腔（澱粉初步分解）→ 咽 → 食道 → 胃（蛋白質初步分解）→ 小腸（主要消化與吸收場所，絨毛增加表面積）→ 大腸（吸收剩餘水分）→ 肛門；肝臟分泌膽汁乳化脂質（不含酵素）。",
+        trap: "膽汁由肝臟分泌、儲存在膽囊、注入小腸，『不含任何消化酵素』，只負責物理性乳化脂質！",
+        steps: [
+          "製作『口腔、胃、小腸』三大分解場所表格，寫出各自消化的養分與消化液。",
+          "特別用紅筆標記：膽汁不含酵素、小腸絨毛同時吸收水溶性與脂溶性養分。",
+          "重練消化系統配對與實驗試管題。"
+        ]
+      },
+      "人體的循環與防禦系統": {
+        summary: "體循環（左心室→主動脈→全身→上下大靜脈→右心房，充氧血變缺氧血）；肺循環（右心室→肺動脈→肺泡→肺靜脈→左心房，缺氧血變充氧血）。血球功能：紅血球運氧、白血球防禦、血小板凝血。",
+        trap: "「肺動脈流缺氧血、肺靜脈流充氧血」最常與一般動靜脈搞混；另外「心室連動脈、心房連靜脈」務必記牢。",
+        steps: [
+          "親手畫一遍『體循環＋肺循環 8 字形路線圖』，標出四個腔室與充氧／缺氧血顏色。",
+          "比較動脈、靜脈、微血管的管壁厚度、流速與瓣膜有無。",
+          "複習淋巴循環與專一性／非專一性防禦（白血球吞噬 vs 抗體）。"
+        ]
+      },
+
+      // --- 國文 ---
+      "字音字形與成語詞義": {
+        summary: "聚焦形近字、多音字（如『鋪、帖、應、養』等一字多音）及語境成語誤用辨析，先依詞性與造字部首推敲本義，再代入上下文驗證。",
+        trap: "常因日常口語習慣讀錯多音字，或望文生義誤判成語的褒貶色彩與適用對象。",
+        steps: [
+          "建立專屬『易錯字音字形本』，把本次錯題的字詞與同音／形近字並排對照。",
+          "成語題先看上下文是褒義還是貶義，排除語意矛盾的選項。",
+          "立即重練字音字形與詞義錯題。"
+        ]
+      },
+      "文法修辭與句型判讀": {
+        summary: "掌握譬喻（明喻/暗喻/略喻）、轉化（擬人/擬物）、映襯、排比、設問與誇飾等修辭辨識，以及實詞／虛詞詞性與句型語氣判斷。",
+        trap: "常把「擬人（把物當人寫）」與「譬喻（有喻體、喻詞、喻依）」混淆，或忽略設問三類（提問/激問/疑問）的差異。",
+        steps: [
+          "熟記判斷口訣：『有像/如/是＝譬喻；有人的動作情感＝擬人；反問且答案在反面＝激問』。",
+          "從錯題句子中圈出修辭關鍵詞，確認修飾對象。",
+          "針對修辭與語法題型進行變式特訓。"
+        ]
+      },
+      "課文文意與主旨理解": {
+        summary: "精熟七上核心選文（如〈背影〉父愛細節與象徵、〈心囚〉心理轉折、〈論語選〉為學與修身道理、神話寓言寓意），緊扣作者情感轉折與核心主旨。",
+        trap: "常過度推論課文未提及的細節，或混淆〈論語〉各則章句對應的學習態度與做人處世原則。",
+        steps: [
+          "用一句話寫出每課的核心主旨與主角情感變化（例如〈背影〉從不耐煩到感動愧疚）。",
+          "整理〈論語選〉重點字詞解釋（如『說＝悅』、『罔』、『殆』）與對應寓意。",
+          "重讀錯題詳解並重測本概念題目。"
+        ]
+      },
+      "文言文與閱讀理解推論": {
+        summary: "文言文閱讀先抓『主語（誰做什麼）』並補齊省略主詞；白話長文閱讀先看題幹問什麼，再回文章定位關鍵段落進行比對排除。",
+        trap: "文言文常因主詞省略而張冠李戴；閱讀測驗常選到「敘述正確但非題幹所問」的干擾選項。",
+        steps: [
+          "閱讀文言短文時，用鉛筆在動詞前標出主語是誰，理清人物關係。",
+          "白話文選項逐字核對原文，警惕『絕對化字眼（一定、全部、完全沒有）』。",
+          "透過 AI 補強提示詞進行 3 題短文閱讀推論演練。"
+        ]
+      },
+
+      // --- 公民 ---
+      "親屬關係與家庭型態變遷": {
+        summary: "親屬分配偶、血親（直系/旁系、自然/法定收養）與姻親（血親之配偶、配偶之血親、配偶之血親之配偶）；現代臺灣以核心家庭（小家庭）為主，另有折衷（三代）、擴展、單親、頂客與重組家庭。",
+        trap: "『血親之配偶的血親（如親家）』不是姻親！另外常把折衷家庭（三代同堂）與擴展家庭（已婚兄弟同住）搞混。",
+        steps: [
+          "背熟姻親三口訣：『血配、配血、配血配』，超出這三種就不是法律上的姻親。",
+          "畫出核心、折衷、擴展三種家庭的成員結構圖，一眼區分差異。",
+          "重練親屬關係與家庭型態判讀題。"
+        ]
+      },
+      "家庭功能與平權分工": {
+        summary: "家庭五大功能：生育、經濟、保護與照顧、教育（社會化）、情感交流；現代倡導破除性別刻板印象，家務與育兒應依能力與時間共同分擔。",
+        trap: "題幹敘述常同時出現多種互動，需依據『最主要展現的功能』精準對應（如教導禮儀＝教育功能、陪伴傾聽＝情感功能）。",
+        steps: [
+          "列出五大家庭功能並各寫一個生活實例。",
+          "分辨『生理性別差異』與『社會性別刻板印象』，檢查選項是否落入傳統分工迷思。",
+          "完成本概念錯題特訓。"
+        ]
+      },
+      "民法平權與家庭暴力防治": {
+        summary: "《民法》貫徹性別平權：夫妻各自保有本姓、子女姓氏由父母書面約定、夫妻財產採法定財產制（離婚有剩餘財產差額分配請求權）、繼承權男女平等；遇家暴可撥 113 專線並聲請民事保護令（通常、暫時、緊急）。",
+        trap: "緊急保護令由檢察官、警察機關或直轄市/縣市主管機關聲請（被害人本人不能直接聲請緊急保護令，但可聲請通常／暫時保護令）。",
+        steps: [
+          "整理《民法》夫妻姓氏、子女姓氏、財產與繼承平權四大重點。",
+          "背熟三種保護令的『核發條件、聲請人與效期』比較表。",
+          "重做家暴防治與民法案例題。"
+        ]
+      },
+      "少子女化、高齡化與社會福利": {
+        summary: "臺灣已邁入高齡社會（65歲以上逾14%）並朝超高齡社會（20%）邁進，扶養比上升；政府透過育兒津貼、托育補助因應少子女化，並推動長照 2.0 落實在地老化。",
+        trap: "常把高齡化社會（7%）、高齡社會（14%）、超高齡社會（20%）的老年人口比例門檻記混。",
+        steps: [
+          "記住人口老化三階段數字：7% 高齡化 → 14% 高齡 → 20% 超高齡。",
+          "理解扶養比公式（幼年＋老年人口 ÷ 青壯年人口），判斷青壯年負擔變化。",
+          "重練人口變遷與社會福利政策題目。"
+        ]
+      },
+
+      // --- 英文 ---
+      "核心字彙與生活片語": {
+        summary: "精熟七上高頻名詞、動詞、形容詞與固定搭配片語（如 It's one's turn to V、be good at、wait for、look at 等），作答時先判別詞性再看句意。",
+        trap: "常忽略空格前後的介系詞或不定詞 to，導致選出語意相近但搭配錯誤的單字。",
+        steps: [
+          "將本次錯題的關鍵單字與固定片語抄成『英文＋詞性＋例句』小卡。",
+          "做字彙題時先圈出空格前後的介系詞與動詞型態。",
+          "透過下方特訓重刷字彙題型。"
+        ]
+      },
+      "祈使句、Let's 與禮貌請求": {
+        summary: "祈使句省略主詞 you，以『原形動詞』開頭，否定用『Don't + 原形動詞』；邀請一起做用『Let's + 原形動詞』（否定 Let's not + 原形動詞）；加 please 放句首或句尾（句尾前加逗點）。",
+        trap: "看到人名＋逗點（如 Tom, _____ quiet.）常誤用 be 動詞變化，其實人名只是呼語，空格仍要用原形動詞 Be！",
+        steps: [
+          "記住黃金公式：『(呼語,) (Please) + 原形動詞 / Don't + 原形動詞』。",
+          "特別練習含人名呼語與 Let's not 的祈使句題目。",
+          "重做文法選擇錯題確認不再掉入陷阱。"
+        ]
+      },
+      "現在進行式與動詞變化": {
+        summary: "現在進行式結構為『be 動詞 (am/is/are) + V-ing』，常搭配 now、Look!、Listen! 等時間線索；注意去 e 加 ing（writing）、重覆字尾加 ing（running/swimming）等拼字規則。",
+        trap: "常漏寫前面的 be 動詞，或把不能用進行式的感官/狀態動詞（如 like、have 擁有）誤寫成進行式。",
+        steps: [
+          "檢查每一題進行式：先找主詞決定 am/is/are，再檢查 V-ing 拼字是否雙寫子音。",
+          "整理常見特殊 V-ing 變化（sit→sitting, dance→dancing, lie→lying）。",
+          "立即特訓現在進行式題型。"
+        ]
+      },
+      "時間介系詞與時間問答": {
+        summary: "時間介系詞口訣：『at 加精準時刻（at 7:30），on 加特定某一天／星期幾（on Monday / on Sunday morning），in 加月份、季節、年份或早午晚（in the morning）』；詢問星期用 What day，詢問幾點用 What time。",
+        trap: "看到 morning 就直接選 in，卻沒注意到前面有星期幾（如 _____ Sunday morning 必須用 on！）。",
+        steps: [
+          "背熟例外口訣：『只要出現特定某一天，一律改用 on（on Friday night）』。",
+          "區分 What day is it?（星期幾）與 What time is it?（幾點幾分）的答句差異。",
+          "重練時間介系詞與時間問答題。"
+        ]
+      },
+      "克漏字與閱讀理解推論": {
+        summary: "克漏字需兼顧前後句時態一致與上下文語意轉折（and/but/so）；閱讀測驗先讀題幹關鍵字，回文章定位事實細節，推論題需有文本依據不可自行腦補。",
+        trap: "克漏字常只看單一句子而忽略整段文章的時態；閱讀題常被未出現的細節干擾。",
+        steps: [
+          "克漏字作答前先快速掃讀全段，確認文章主要時態（現在式或現在進行式）。",
+          "閱讀理解每題都回到文章中畫出答案依據的句子。",
+          "利用 AI 補強提示詞進行對話式閱讀解析。"
+        ]
+      },
+
+      // --- 地理 ---
+      "等高線、分層設色與地形剖面圖": {
+        summary: "等高線愈密坡度愈陡、愈疏愈緩；V字尖端指向高處為河谷、指向低處為山脊；分層設色圖綠色代表平原、黃橘褐代表丘陵與山地；北回歸線地形剖面呈現『西緩東陡、山脈偏東』。",
+        trap: "常把河谷（凸向高處）與山脊（凸向低處）看反，或忘記閱讀等高線圖上的數字遞增／遞減方向（盆地為外高內低）。",
+        steps: [
+          "背熟口訣：『凸高為谷（有河道）、凸低為脊』，每題先在圖上標出哪邊海拔高。",
+          "記住臺灣東西剖面特徵：西側嘉南平原寬廣低平 → 中央玉山高聳 → 東側花東縱谷狹窄。",
+          "重練所有含等高線與剖面圖的題目。"
+        ]
+      },
+      "板塊運動與內外營力": {
+        summary: "臺灣位於歐亞板塊（西北）與菲律賓海板塊（東南）碰撞交界帶（交界在花東縱谷）；內營力（板塊擠壓、地震、火山）使地表崎嶇，外營力（河川、風力、海浪侵蝕/搬運/堆積）使地表趨平。",
+        trap: "常把陽明山小油坑（火山噴氣孔＝內營力）與野柳女王頭（海蝕風化＝外營力）成因記反。",
+        steps: [
+          "建立『內營力（地震/火山/板塊）vs 外營力（水/風/海）』雙欄實例表。",
+          "確認板塊交界帶位置：花東縱谷平原（東側海岸山脈屬菲律賓海板塊）。",
+          "重練板塊分布與營力判讀題。"
+        ]
+      },
+      "臺灣五大地形分布與特色": {
+        summary: "臺灣五大地形（無高原）：山地（＞1000m，五大山脈南北走向、中央山脈為分水嶺）、丘陵（＜1000m起伏，分布山地外緣）、台地（頂平坡陡，如林口、大肚台地）、盆地（周高內低，如臺北盆地夏季悶熱）、平原（西寬東窄，最大嘉南平原）。",
+        trap: "常把台地（古沖積扇抬升侵蝕，與火山無關）和盆地（周高內低）成因混淆。",
+        steps: [
+          "畫出五大地形高度與剖面形狀簡圖，並各記 2 個臺灣代表地名。",
+          "理解中央山脈南北走向如何影響河川東西分流與東、西部平原寬窄差異。",
+          "重做地形分布與生活應用題。"
+        ]
+      },
+      "海岸地形與利用": {
+        summary: "西部沙岸（河川堆積，水淺多沙洲潟湖，利養殖曬鹽、不利大港）；北部岬灣岩岸（海蝕與山地入海，水深港闊多岬角灣澳，如基隆港、野柳）；東部斷層海岸（山海相逼陡峭深邃）；南部珊瑚礁海岸（墾丁，熱帶淺海造礁）。",
+        trap: "常把沙岸的『沙洲、潟湖』與岩岸的『岬角、灣澳』寫反，或忘記離岸風車多設於水淺風強的西部沙岸。",
+        steps: [
+          "整理臺灣『北岬灣、西沙岸、南珊瑚、東斷層』四段海岸特色表。",
+          "記住港口條件：水深港闊（岩岸，如基隆）vs 水淺易淤積（沙岸，如安平、鹿港）。",
+          "重練海岸環島路線與景觀配對題。"
+        ]
+      },
+      "臺灣周遭離島類型與成因": {
+        summary: "大陸島（金門、馬祖，原與大陸相連之丘陵因海水面上升形成）；火山島（澎湖、龜山島、綠島、蘭嶼、釣魚臺，海底火山噴發與板塊擠壓隆起）；珊瑚礁島（琉球嶼、東沙環礁、太平島，珊瑚蟲遺骸堆積）。",
+        trap: "澎湖群島雖在臺灣海峽西側，但成因為『火山島（玄武岩）』而非大陸島！綠島、蘭嶼、龜山島也都是火山島。",
+        steps: [
+          "背熟口訣：『大陸金馬、珊瑚琉球東沙南沙、其餘澎龜綠蘭釣全火山』。",
+          "在地圖上標出 8 大離島的相對方位（東海、臺灣海峽、太平洋、南海）。",
+          "重練離島成因與地理特徵配對題。"
+        ]
+      },
+
+      // --- 歷史 ---
+      "大航海時代與荷西治臺": {
+        summary: "17世紀大航海時代，荷蘭據臺南（熱蘭遮城、普羅民遮城），引進漢人耕作並出口鹿皮、蔗糖，創制新港文傳教；西班牙據北臺灣（雞籠、淡水），後被荷蘭驅逐；1652年爆發郭懷一抗荷事件。",
+        trap: "1622年荷蘭先佔澎湖築城，被明朝沈有容／俞咨皐交涉後才於1624年轉往臺灣大員（安平），常把澎湖與大員時間順序弄混。",
+        steps: [
+          "畫出 1622～1662 年荷西治臺大事時間軸（1622澎湖→1624大員→1626西班牙據北臺→1642荷逐西→1652郭懷一事件）。",
+          "比較荷蘭（重經貿傳教、新港文）與西班牙（據北臺抗荷、傳天主教）的統治差異。",
+          "重練荷西時期史料與地圖題。"
+        ]
+      },
+      "鄭氏時期的政治與經貿開發": {
+        summary: "1661年鄭成功攻臺、1662年驅逐荷蘭，設承天府與天興、萬年二縣；鄭經採陳永華建議建孔廟興學校、實施軍屯解決糧荒；透過走私貿易突破清廷海禁與遷界令，輸出蔗糖、鹿皮換取軍需。",
+        trap: "常把鄭成功（設二縣、開屯墾）與鄭經／陳永華（改二州、建全臺首學孔廟）的建設記混。",
+        steps: [
+          "製作『鄭成功 vs 鄭經（陳永華）』政經文教措施對照表。",
+          "理解『海禁政策＋遷界令』是清廷為封鎖鄭氏而實施，反而促成鄭氏與英國、日本、東南亞的轉口貿易。",
+          "重練鄭氏時期制度與貿易題。"
+        ]
+      },
+      "清代前期消極治臺政策": {
+        summary: "1683年施琅攻臺、1684年清廷納入版圖設臺灣府（隸屬福建省）；為防臺反清實施『渡臺禁令』（限單身男子、禁攜眷，導致羅漢腳增多、社會動盪）與『劃界封山』（立土牛紅線隔離漢番）。",
+        trap: "渡臺禁令導致男女比例失衡與無業遊民（羅漢腳）增加，進而引發朱一貴、林爽文、戴潮春三大民變與漳泉／閩粵械鬥。",
+        steps: [
+          "理清因果鏈：『為防臺 → 渡臺禁令（禁攜眷）→ 羅漢腳多 → 民變與分類械鬥頻繁』。",
+          "理解『劃界封山（土牛溝/紅線）』的目的在於避免漢人越界侵墾原住民土地引發衝突。",
+          "重練清代前期政策與社會動盪題目。"
+        ]
+      },
+      "清代前期的開墾、水圳與商業郊行": {
+        summary: "漢人採合資申請墾照開墾，興修三大水圳（彰化八堡圳、臺北瑠公圳、臺南曹公圳）使水田大增；貿易興盛形成『一府二鹿三艋舺』，商人組織『郊』（如北郊、南郊、糖郊）維持商業秩序。",
+        trap: "常把三大水圳的地理位置記錯：八堡圳在彰化（引濁水溪）、瑠公圳在臺北、曹公圳在高雄鳳山（非臺南！）。",
+        steps: [
+          "背熟三大水圳地點：『北瑠公、中八堡、南曹公（高雄）』。",
+          "區分『郊』的分類方式：依貿易地區分（北郊、南郊、泉郊）與依商品種類分（糖郊、米郊、布郊）。",
+          "重練清代經濟與港口興衰題。"
+        ]
+      },
+      "清代後期開港通商與現代化建設": {
+        summary: "1858年《天津條約》、1860年《北京條約》開放雞籠、滬尾、安平、打狗四口通商，茶（北部丘陵、烏龍茶）、糖（南部）、樟腦（中北部山區）大量出口，經濟重心北移，馬偕、巴克禮來臺傳教醫療；1874牡丹社事件後沈葆楨開山撫番、1884清法戰爭後劉銘傳建鐵路、電報、郵政並於1885年建省。",
+        trap: "常把『茶、樟腦（產於中北部，經濟重心北移）』與『蔗糖（產於南部）』的產區記反，或混淆沈葆楨與劉銘傳的建設。",
+        steps: [
+          "整理開港三大出口商品『茶、糖、樟腦』的產地與輸出港口。",
+          "製作『牡丹社事件（沈葆楨）vs 清法戰爭（劉銘傳）』的時代背景與建設對照表。",
+          "重練清代後期開港與建省題型。"
+        ]
+      },
+
+      // --- 數學 ---
+      "因數、倍數與質因數分解": {
+        summary: "熟記 2、3、4、5、9、11 的倍數判別法；質數只有 1 和本身兩個正因數（最小質數為 2，1 不是質數也不是合數）；標準分解式需將質因數由小到大排列並寫成次方形式。",
+        trap: "常誤以為 1 是質數、2 是合數，或在求標準分解式時忘記把合數（如 4、9）繼續拆解成質數。",
+        steps: [
+          "默寫 2、3、4、9、11 的倍數判別規則（特別是 11：奇數位和與偶數位和之差為 11 的倍數）。",
+          "用短除法做質因數分解時，除數一律只用質數（2, 3, 5, 7, 11...）。",
+          "重練本概念錯題直到計算零失誤。"
+        ]
+      },
+      "最大公因數與最小公倍數應用": {
+        summary: "互質兩數的最大公因數為 1、最小公倍數為兩數乘積；應用題中『分裝、平分、剪成最大正方形』求最大公因數（注意有餘數要先減去餘數）；『同時出發再相遇、排成最小正方形』求最小公倍數（注意不足要補、剩餘要加）。",
+        trap: "餘數與不足問題最容易加減反！記住：『分東西有剩餘 → 先減餘數再求公因數；排隊伍有剩餘 → 先求公倍數再加上餘數』。",
+        steps: [
+          "每道應用題先判斷『大化小（切割分裝＝公因數）』還是『小拼大（循環相遇＝公倍數）』。",
+          "遇到有餘數或不足的題目，先代一個小數字（如 7 除以 3 餘 1）驗證加減方向。",
+          "針對公因數與公倍數應用題進行集中特訓。"
+        ]
+      },
+      "負分數的比較與加減運算": {
+        summary: "比較負分數大小：負得愈多值愈小（先比絕對值，再反向）；帶分數加減可拆成『整數部分＋分數部分』分別計算，但負帶分數如 $-3\\frac{2}{5} = -3 - \\frac{2}{5}$，負號同時屬於整數與分數！",
+        trap: "最常把 $-3\\frac{2}{5}$ 誤拆成 $-3 + \\frac{2}{5}$（少減了 $\\frac{2}{5}$）！",
+        steps: [
+          "遇到負帶分數拆項時，先加上括號：$-(3 + \\frac{2}{5}) = -3 - \\frac{2}{5}$。",
+          "異分母加減先通分找分母最小公倍數，去括號時注意『負負得正』。",
+          "重做分數加減與比大小錯題。"
+        ]
+      },
+      "分數的乘除與四則混合運算": {
+        summary: "分數乘除前先將『帶分數化為假分數』、『除法改為乘以倒數』，先約分再相乘可大幅降低計算錯誤；四則運算遵守『先乘除後加減、括號內先算』與分配律。",
+        trap: "帶分數直接拿整數乘整數、分數乘分數，或除法忘記將除數取倒數（且負號不能弄丟）。",
+        steps: [
+          "建立固定計算 SOP：『帶分數變假分數 → 決定正負號 → 除法變倒數 → 交叉約分』。",
+          "善用乘法分配律 $a \\times c + b \\times c = (a + b) \\times c$ 簡化繁瑣分數計算。",
+          "重練分數四則混合計算錯題。"
+        ]
+      },
+      "指數律與科學記號運算": {
+        summary: "指數律：$a^m \\times a^n = a^{m+n}$、$a^m \\div a^n = a^{m-n}$、$(a^m)^n = a^{m \\times n}$、$a^0 = 1 (a\\neq 0)$、$a^{-n} = \\frac{1}{a^n}$；科學記號寫法 $a \\times 10^n$ 必須滿足 $1 \\le a < 10$ 且 $n$ 為整數。",
+        trap: "常把 $a^3 \\times a^2$ 誤算成 $a^6$（應該指數相加為 $a^5$），或科學記號計算後忘記把 $a$ 調整回 $1 \\le a < 10$ 的範圍。",
+        steps: [
+          "區分『底數相同相乘＝指數相加』與『次方再次方＝指數相乘』，代 $2^2 \\times 2^3$ 驗證。",
+          "科學記號加減先化為相同 $10$ 的次方再合併；乘除則『數字與數字算、10的次方與次方算』，最後檢查 $1 \\le a < 10$。",
+          "立即特訓指數律與科學記號題目。"
+        ]
+      }
+    };
+
+    function detectItemSubject(item) {
+      if (item.subject) {
+        const s = String(item.subject).replace(/科$/, "").trim();
+        if (["生物", "理化", "自然"].includes(s)) return "生物";
+        if (["地理", "歷史", "公民", "國文", "英文", "數學"].includes(s)) return s;
+      }
+      const id = String(item.id || "").toLowerCase();
+      if (id.includes("bio")) return "生物";
+      if (id.includes("chi")) return "國文";
+      if (id.includes("civ")) return "公民";
+      if (id.includes("eng")) return "英文";
+      if (id.includes("geo")) return "地理";
+      if (id.includes("his")) return "歷史";
+      if (id.includes("math")) return "數學";
+      const pageSub = "生物";
+      return pageSub !== "瑞坪七科整合" ? pageSub : "綜合";
+    }
+
+    function inferConcept(item) {
+      if (item.concept && String(item.concept).trim()) return String(item.concept).trim();
+      if (item.topic && String(item.topic).trim()) return String(item.topic).trim();
+      if (item.category && String(item.category).trim()) return String(item.category).trim();
+
+      const sub = detectItemSubject(item);
+      const text = `${item.group || ""} ${item.q || ""} ${(item.options || []).join(" ")} ${item.exp || ""}`;
+
+      if (sub === "生物") {
+        if (/酵素|催化|專一性|唾液|澱粉酶|蛋白酶|變性/.test(text)) return "酵素的性質與實驗變因";
+        if (/光合|葉綠體|葉綠素|氣孔|保衛細胞|光反應|碳反應|暗反應|酒精隔水/.test(text)) return "光合作用與葉片構造";
+        if (/木質部|韌皮部|維管束|蒸散|年輪|形成層|環狀剝皮/.test(text)) return "植物的運輸作用";
+        if (/消化|胃|小腸|大腸|膽汁|肝臟|胰液|絨毛|食道|口腔/.test(text)) return "人體的消化系統與吸收";
+        if (/心臟|心房|心室|動脈|靜脈|微血管|紅血球|白血球|血小板|淋巴|免疫|抗體|體循環|肺循環/.test(text)) return "人體的循環與防禦系統";
+        return "養分與食物能量測定";
+      }
+
+      if (sub === "國文") {
+        if (/讀音|字音|字形|錯別字|成語|詞義|注音|部首|造字/.test(text)) return "字音字形與成語詞義";
+        if (/修辭|譬喻|擬人|轉化|映襯|排比|設問|激問|誇飾|詞性|句型/.test(text)) return "文法修辭與句型判讀";
+        if (/文言|子曰|論語|曰|之|乎|者|也|寓言|神話/.test(text)) return "文言文與閱讀理解推論";
+        if (/背影|朱自清|心囚|杏林子|月台|橘子/.test(text)) return "課文文意與主旨理解";
+        return "課文文意與主旨理解";
+      }
+
+      if (sub === "公民") {
+        if (/家暴|家庭暴力|保護令|113|兒少|虐待/.test(text)) return "民法平權與家庭暴力防治";
+        if (/民法|姓氏|財產|繼承|平權|離婚|監護/.test(text)) return "民法平權與家庭暴力防治";
+        if (/少子|高齡|老年|扶養比|長照|托育|育兒|社會福利/.test(text)) return "少子女化、高齡化與社會福利";
+        if (/功能|生育|經濟|保護|教育|情感|性別刻板|家務/.test(text)) return "家庭功能與平權分工";
+        return "親屬關係與家庭型態變遷";
+      }
+
+      if (sub === "英文") {
+        if (/Let's|Don't|Please|please|祈使|be quiet|Be quiet/.test(text)) return "祈使句、Let's 與禮貌請求";
+        if (/ing\b|now\b|Look!|Listen!|現在進行/.test(text)) return "現在進行式與動詞變化";
+        if (/What day|What time|o'clock|morning|afternoon|evening|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|時間介系詞/.test(text)) return "時間介系詞與時間問答";
+        if ((item.group && item.group.length > 80) || /克漏字|閱讀/.test(text)) return "克漏字與閱讀理解推論";
+        return "核心字彙與生活片語";
+      }
+
+      if (sub === "地理") {
+        if (/等高線|分層設色|剖面|比例尺|相對高度|河谷|山脊/.test(text)) return "等高線、分層設色與地形剖面圖";
+        if (/板塊|歐亞|菲律賓|內營力|外營力|火山|地震|小油坑|侵蝕|堆積/.test(text)) return "板塊運動與內外營力";
+        if (/沙岸|岩岸|岬角|灣澳|潟湖|沙洲|斷層海岸|珊瑚礁海岸|野柳|鹽田|魚塭/.test(text)) return "海岸地形與利用";
+        if (/離島|澎湖|金門|馬祖|琉球|綠島|蘭嶼|龜山島|釣魚臺|東沙|大陸島|火山島/.test(text)) return "臺灣周遭離島類型與成因";
+        return "臺灣五大地形分布與特色";
+      }
+
+      if (sub === "歷史") {
+        if (/荷蘭|西班牙|大員|熱蘭遮|普羅民遮|新港文|郭懷一|雞籠|淡水/.test(text)) return "大航海時代與荷西治臺";
+        if (/鄭成功|鄭經|陳永華|承天府|軍屯|海禁|遷界|孔廟/.test(text)) return "鄭氏時期的政治與經貿開發";
+        if (/渡臺禁令|羅漢腳|劃界封山|土牛|朱一貴|林爽文|戴潮春|械鬥|消極/.test(text)) return "清代前期消極治臺政策";
+        if (/水圳|八堡圳|瑠公圳|曹公圳|郊|一府二鹿三艋舺|開墾|墾照/.test(text)) return "清代前期的開墾、水圳與商業郊行";
+        if (/開港|天津條約|北京條約|茶|樟腦|馬偕|巴克禮|牡丹社|沈葆楨|清法戰爭|劉銘傳|建省/.test(text)) return "清代後期開港通商與現代化建設";
+        return "清代前期消極治臺政策";
+      }
+
+      if (sub === "數學") {
+        if (/最大公因數|最小公倍數|互質|gcd|lcm|分裝|相遇|同時|正方形/.test(text)) return "最大公因數與最小公倍數應用";
+        if (/質數|合數|標準分解式|質因數|因數|倍數/.test(text)) return "因數、倍數與質因數分解";
+        if (/指數|科學記號|10\^|\^/.test(text)) return "指數律與科學記號運算";
+        if (/倒數|乘|除|四則|分配律/.test(text)) return "分數的乘除與四則混合運算";
+        return "負分數的比較與加減運算";
+      }
+
+      return item.exam || "綜合核心觀念";
+    }
+
+    let lastDiagnosticData = null;
+
+    function buildDiagnosticData(questions, answersMap, quizTitle, timeStr, correctCount, score100) {
+      const conceptMap = {};
+      const wrongItems = [];
+
+      questions.forEach((item, idx) => {
+        const userAns = answersMap[idx];
+        const isCorrect = userAns === item.ans;
+        const concept = inferConcept(item);
+        const displayNum = item.displayNum || item.num;
+
+        if (!conceptMap[concept]) {
+          conceptMap[concept] = { name: concept, total: 0, correct: 0, wrongItems: [] };
+        }
+        conceptMap[concept].total++;
+        if (isCorrect) {
+          conceptMap[concept].correct++;
+        } else {
+          const entry = { item, idx, displayNum, userAns, concept };
+          conceptMap[concept].wrongItems.push(entry);
+          wrongItems.push(entry);
+        }
+      });
+
+      const concepts = Object.values(conceptMap).map(c => ({
+        ...c,
+        pct: c.total > 0 ? Math.round((c.correct / c.total) * 100) : 100
+      })).sort((a, b) => a.pct - b.pct);
+
+      const weakConcepts = concepts.filter(c => c.pct < 85);
+      const strongConcepts = concepts.filter(c => c.pct >= 85);
+
+      return {
+        quizTitle,
+        timeStr,
+        totalCount: questions.length,
+        correctCount,
+        wrongCount: questions.length - correctCount,
+        score100,
+        concepts,
+        weakConcepts,
+        strongConcepts,
+        wrongItems,
+        timestamp: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })
+      };
+    }
+
+    function switchResultTab(tabName) {
+      const tabs = ["weakness", "parent", "prompt", "review"];
+      tabs.forEach(t => {
+        const panel = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (panel) panel.classList.toggle("hidden", t !== tabName);
+        if (btn) {
+          btn.className = (t === tabName)
+            ? "px-4 py-2.5 rounded-xl text-sm font-black bg-teal-600 text-white shadow-sm transition"
+            : "px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-white/60 transition";
+        }
+      });
+      typesetMath();
+    }
+
+    function renderDiagnosticSuite(diag) {
+      lastDiagnosticData = diag;
+
+      // Update header drill button visibility
+      const drillWeakBtn = document.getElementById("drillAllWeakBtn");
+      if (drillWeakBtn) {
+        drillWeakBtn.classList.toggle("hidden", diag.weakConcepts.length === 0);
+      }
+
+      // 1. Render Weakness Analysis & Guidance
+      const grid = document.getElementById("conceptStatsGrid");
+      const guidanceBox = document.getElementById("guidanceContainer");
+      const externalGuides = (window.EXTERNAL_QUESTION_BANK && window.EXTERNAL_QUESTION_BANK.meta && window.EXTERNAL_QUESTION_BANK.meta.conceptGuides) || {};
+      const allGuides = { ...BUILTIN_CONCEPT_GUIDES, ...externalGuides };
+
+      grid.innerHTML = diag.concepts.map(c => {
+        let badgeCls = "bg-emerald-100 text-emerald-800", statusTxt = "🟢 已熟練", barCls = "bg-emerald-500";
+        if (c.pct < 60) {
+          badgeCls = "bg-rose-100 text-rose-800"; statusTxt = "🔴 急需補強"; barCls = "bg-rose-500";
+        } else if (c.pct < 85) {
+          badgeCls = "bg-amber-100 text-amber-800"; statusTxt = "🟡 建議複習"; barCls = "bg-amber-500";
+        }
+        const missedStr = c.wrongItems.length > 0
+          ? `錯題：第 ${c.wrongItems.map(w => w.displayNum).join("、")} 題`
+          : "全數答對 ✨";
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-slate-800">${c.name}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeCls} shrink-0">${statusTxt}</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${barCls} rounded-full transition-all" style="width: ${c.pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-500">
+              <span>答對 ${c.correct} / ${c.total} 題（<strong class="text-slate-800">${c.pct}%</strong>）</span>
+              <span>${missedStr}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (diag.weakConcepts.length === 0) {
+        guidanceBox.innerHTML = `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-emerald-900 space-y-1">
+            <div class="font-black text-base">🌟 太棒了！本次測驗所有核心概念精熟度皆達 85% 以上！</div>
+            <p class="text-sm">建議隔天使用「跨校／跨年度隨機測驗」維持記憶曲線，保持考前最佳手感。</p>
+          </div>
+        `;
+      } else {
+        guidanceBox.innerHTML = diag.weakConcepts.map(c => {
+          const isUrgent = c.pct < 60;
+          const g = allGuides[c.name] || {
+            summary: `本概念答對率為 ${c.pct}%，建議先回顧課本對應單元與本卷錯題解析，釐清核心定義與判斷規則。`,
+            trap: "留意題幹中的反向關鍵字（如『錯誤』、『不包括』）與題組圖表細節。",
+            steps: [
+              "逐題重讀本概念答錯題目的解析，找出自己誤判的關鍵詞。",
+              "闔上課本，試著用自己的話口述一遍這個概念的核心規則。",
+              "點擊右側「立即特訓此概念」反覆練習同概念題目直到全對。"
+            ]
+          };
+          const escapedName = c.name.replace(/'/g, "\\'");
+          return `
+            <div class="bg-white rounded-2xl border ${isUrgent ? "border-rose-200 border-l-4 border-l-rose-500" : "border-amber-200 border-l-4 border-l-amber-500"} p-5 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-black text-base text-slate-800">
+                  ${isUrgent ? "🚨" : "⚠️"} ${c.name}
+                  <span class="text-xs font-bold ml-1 ${isUrgent ? "text-rose-600" : "text-amber-700"}">（精熟度 ${c.pct}%・錯 ${c.wrongItems.length} 題）</span>
+                </h4>
+                <button onclick="drillSingleConcept('${escapedName}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-sm transition">
+                  🎯 立即特訓此概念
+                </button>
+              </div>
+              <div class="text-sm text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                <strong class="text-slate-900">📖 核心觀念速記：</strong>${g.summary}
+              </div>
+              <div class="text-sm text-rose-900 bg-rose-50/70 rounded-xl p-3 border border-rose-100">
+                <strong>⚡ 常見失分陷阱：</strong>${g.trap}
+              </div>
+              <div class="text-sm text-slate-700">
+                <strong class="text-slate-900 block mb-1">✅ 3 步驟補強行動：</strong>
+                <ol class="list-decimal list-inside space-y-1 text-slate-600">
+                  ${g.steps.map(s => `<li>${s}</li>`).join("")}
+                </ol>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2. Render Parent Report
+      renderParentReportCard(diag);
+
+      // 3. Render AI Rapid Score-Boost Prompt
+      renderAIPromptBox(diag);
+
+      switchResultTab("weakness");
+    }
+
+    function renderParentReportCard(diag) {
+      let comment = "";
+      if (diag.score100 >= 90) {
+        comment = "整體觀念非常紮實！僅需針對少數失分題確認是否為審題粗心，考前維持輕量複習即可穩拿高分。";
+      } else if (diag.score100 >= 75) {
+        comment = "基礎觀念已具備一定水準，但在部分進階應用或概念辨析仍有提分空間，優先補強下方紅／黃燈概念即可快速突破 90 分。";
+      } else if (diag.score100 >= 60) {
+        comment = "核心觀念尚在建立階段，部分重點容易混淆。建議先依「學習引導」複習紅燈概念，再重練錯題，進步幅度會非常顯著。";
+      } else {
+        comment = "目前對本範圍多個核心概念較不熟悉，建議先不要急著大量刷題，請先帶著孩子逐一釐清下方紅燈概念，並搭配「AI 極速提分提示詞」進行互動補強。";
+      }
+
+      const strongText = diag.strongConcepts.length > 0
+        ? diag.strongConcepts.map(s => `${s.name}（${s.pct}%）`).join("、")
+        : "尚待透過重點複習建立優勢項目";
+
+      const weakText = diag.weakConcepts.length > 0
+        ? diag.weakConcepts.map(w => `${w.name}（${w.pct}%，錯 ${w.wrongItems.length} 題）`).join("、")
+        : "無明顯弱點，表現優秀！";
+
+      const visualEl = document.getElementById("parentReportCard");
+      visualEl.innerHTML = `
+        <div class="border-b-2 border-slate-800 pb-3 mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 class="text-xl font-black text-slate-900">👨‍👩‍👧‍👦 學習成果與弱點診斷報告（家長版）</h3>
+            <p class="text-xs text-slate-500 mt-1">測驗項目：${diag.quizTitle}</p>
+          </div>
+          <div class="text-xs text-slate-500">產出時間：${diag.timestamp}</div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-slate-500">百分制得分</div>
+            <div class="text-2xl font-black text-slate-900 mt-0.5">${diag.score100} 分</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-emerald-700">答對題數</div>
+            <div class="text-2xl font-black text-emerald-700 mt-0.5">${diag.correctCount} / ${diag.totalCount} 題</div>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-rose-700">錯題／未答</div>
+            <div class="text-2xl font-black text-rose-700 mt-0.5">${diag.wrongCount} 題</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+            <div class="text-xs text-amber-700">作答耗時</div>
+            <div class="text-2xl font-black text-amber-700 mt-0.5">${diag.timeStr}</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+          <p><strong class="text-slate-900">📋 綜合學習評語：</strong>${comment}</p>
+          <p><strong class="text-emerald-800">🟢 已掌握的優勢概念：</strong>${strongText}</p>
+          <p><strong class="text-rose-800">🔴 優先補強的弱點概念：</strong>${weakText}</p>
+
+          ${diag.wrongItems.length > 0 ? `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mt-3">
+              <strong class="text-slate-900 block mb-2">📌 本次主要錯題摘要（共 ${diag.wrongItems.length} 題）：</strong>
+              <ul class="list-disc list-inside space-y-1 text-xs md:text-sm text-slate-600">
+                ${diag.wrongItems.slice(0, 12).map(w => {
+                  const uOpt = w.userAns !== undefined && w.userAns !== null ? `(${["A","B","C","D"][w.userAns]})` : "未作答";
+                  const cOpt = `(${["A","B","C","D"][w.item.ans]})`;
+                  const qPreview = w.item.q.replace(/\n+/g, " ").slice(0, 44);
+                  return `<li><strong>[第${w.displayNum}題・${w.concept}]</strong> ${qPreview}…（學生選：${uOpt} → 正解：<strong class="text-emerald-700">${cOpt}</strong>）</li>`;
+                }).join("")}
+                ${diag.wrongItems.length > 12 ? `<li>…其餘 ${diag.wrongItems.length - 12} 題請見系統逐題解析。</li>` : ""}
+              </ul>
+            </div>
+          ` : ""}
+
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-3">
+            <strong class="text-blue-900 block mb-1.5">🏠 給家長的居家陪伴建議：</strong>
+            <ol class="list-decimal list-inside space-y-1 text-xs md:text-sm text-blue-950">
+              <li>先肯定孩子完成練習的投入時間（本次耗時 ${diag.timeStr}），避免只聚焦在單次分數起伏。</li>
+              <li>請孩子針對「優先補強概念」口頭說明一次錯題原因（能自己講出來就代表觀念真正打通）。</li>
+              <li>可複製系統產生的「AI 極速提分提示詞」貼到 AI 家教，陪伴進行 15 分鐘互動變式練習，最後再點擊「弱點概念集中特訓」驗收成果。</li>
+            </ol>
+          </div>
+        </div>
+      `;
+
+      const plainLines = [
+        `【學習成果與弱點診斷報告（家長版）】`,
+        `測驗項目：${diag.quizTitle}`,
+        `測驗時間：${diag.timestamp}`,
+        `本次成績：${diag.score100} 分（答對 ${diag.correctCount}/${diag.totalCount} 題，錯 ${diag.wrongCount} 題，耗時 ${diag.timeStr}）`,
+        ``,
+        `📋 綜合評語：${comment}`,
+        `🟢 優勢概念：${strongText}`,
+        `🔴 需補強概念：${weakText}`,
+        ``,
+        `🏠 後續建議：`,
+        `1. 針對需補強概念，請孩子先看解析並口頭說出正確判斷方式。`,
+        `2. 使用系統內「立即特訓此概念」與「錯題複習中心」反覆練習至全對。`,
+        `3. 若需極速提分，可複製系統產生的「AI 補強提示詞」進行 15 分鐘 1 對 1 互動特訓。`
+      ];
+      window.__parentReportPlainText = plainLines.join("\n");
+      typesetMath();
+    }
+
+    function renderAIPromptBox(diag) {
+      const conceptLines = diag.concepts.map(c =>
+        `- ${c.name}：答對 ${c.correct}/${c.total} 題（精熟度 ${c.pct}%）${c.pct < 60 ? "【🔴 急需補強】" : c.pct < 85 ? "【🟡 建議複習】" : "【🟢 已熟練】"}`
+      ).join("\n");
+
+      const wrongDetails = diag.wrongItems.length > 0
+        ? diag.wrongItems.map((w, i) => {
+            const uAns = (w.userAns !== undefined && w.userAns !== null) ? w.item.options[w.userAns] : "未作答";
+            const cAns = w.item.options[w.item.ans];
+            const grp = w.item.group ? `\n   - 題組背景：${w.item.group.replace(/\n+/g, " ")}` : "";
+            return `${i + 1}. [概念：${w.concept}｜來源：${w.item.school} 第${w.item.num}題]${grp}\n   - 題目：${w.item.q.replace(/\n+/g, " ")}\n   - 我的作答：${uAns}\n   - 正確答案：${cAns}\n   - 參考解析：${w.item.exp || "無"}`;
+          }).join("\n\n")
+        : "（本次測驗全對！請針對本次考試範圍的核心概念，為我設計 5 題高鑑別度會考素養變式題，檢驗是否完全融會貫通。）";
+
+      const promptText = `你現在是「頂級臺灣國中會考金牌名師」兼「認知科學高效學習教練」。
+請根據以下學生剛完成的測驗作答數據，啟動【極速提分弱點補強架構】，目標是在最短時間（20～30 分鐘內）徹底修復本次考試範圍的所有知識盲點，讓學生在段考與會考穩定取得高分。
+
+==============================
+【一、本次測驗基本資訊】
+- 測驗名稱：${diag.quizTitle}
+- 總分：${diag.score100} 分（答對 ${diag.correctCount} / ${diag.totalCount} 題，錯／未答 ${diag.wrongCount} 題）
+- 作答耗時：${diag.timeStr}
+
+【二、各核心概念精熟度統計（由弱至強排序）】
+${conceptLines}
+
+【三、本次答錯／不熟題目完整明細】
+${wrongDetails}
+==============================
+
+【四、請嚴格依照以下 4 階段高效學習架構帶領我練習】
+⚠️ 互動原則：不要一次把所有內容傾倒給我！請採「蘇格拉底式一對一互動」，每完成一個小步驟就停下來等我回答，再依我的回答給予即時回饋。
+
+▶ 階段 1：精準錯因診斷（3 分鐘）
+- 先用 3 句話歸納我本次失分的「根本原因」（區分是：觀念混淆、圖表／文本判讀失誤、計算粗心、還是審題陷阱），並列出最優先要攻克的 Top 2 弱點概念。
+
+▶ 階段 2：費曼學習法極速補洞（每個弱點概念 3 分鐘）
+- 針對最弱的概念，用「國中生一聽就懂的生活比喻 ＋ 1 句超好背口訣」講解核心邏輯。
+- 講完後，請出一個「一句話口頭檢核題」讓我用自己的話解釋給你聽，確認我真的懂了才進入下一階段。
+
+▶ 階段 3：主動回憶 ＋ 高頻變式題特訓（核心提分區）
+- 針對我答錯的每一個弱點概念，設計 1～2 題「考同樣核心觀念、但更換情境或數字的段考／會考素養變式選擇題」。
+- 每次只出 1 題，等我作答後：
+  - 若答對：點出我抓對的關鍵線索，立刻進下一題。
+  - 若答錯：不直接給答案，先給一個關鍵提示讓我再想一次，真正打通盲點。
+
+▶ 階段 4：考前 5 分鐘極速搶分速查表
+- 當所有弱點變式題都過關後，為我產出一份「本範圍必考重點 ＋ 易錯陷阱避雷清單 ＋ 考前 5 分鐘速記口訣表」。
+
+現在，請先從【階段 1：精準錯因診斷】開始！`;
+
+      document.getElementById("aiPromptTextarea").value = promptText;
+    }
+
+    function drillSingleConcept(conceptName) {
+      const pool = questionBank.filter(q => inferConcept(q) === conceptName);
+      if (pool.length === 0) {
+        alert("題庫中暫無此概念的其他題目。");
+        return;
+      }
+      const picked = [...pool].sort(() => Math.random() - 0.5).map((q, idx) => ({ ...q, displayNum: idx + 1 }));
+      launchQuiz({
+        title: `🎯 弱點概念特訓：${conceptName}（共 ${picked.length} 題）`,
+        subject: detectItemSubject(picked[0]),
+        type: "concept_drill",
+        questions: picked
+      });
+    }
+
+    function drillAllWeakConcepts() {
+      if (!lastDiagnosticData || lastDiagnosticData.weakConcepts.length === 0) return;
+      const weakSet = new Set(lastDiagnosticData.weakConcepts.map(w => w.name));
+      const pool = questionBank.filter(q => weakSet.has(inferConcept(q)));
+      if (pool.length === 0) return;
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 25).map((q, idx) => ({ ...q, displayNum: idx + 1 }));
+      launchQuiz({
+        title: `🔥 全部弱點概念集中特訓（共 ${picked.length} 題）`,
+        subject: detectItemSubject(picked[0]),
+        type: "concept_drill",
+        questions: picked
+      });
+    }
+
+    function generateDiagnosticFromWrongBank() {
+      const pool = questionBank.filter(q => wrongIds.includes(q.id));
+      if (pool.length === 0) {
+        alert("目前錯題本是空的，尚無累積錯題可產生報告！");
+        return;
+      }
+      const fakeAnswers = {};
+      pool.forEach((item, idx) => {
+        const rec = wrongRecords[item.id];
+        fakeAnswers[idx] = (rec && rec.lastWrongAns !== null && rec.lastWrongAns !== undefined) ? rec.lastWrongAns : undefined;
+      });
+      const diag = buildDiagnosticData(pool, fakeAnswers, `累積錯題本總體檢（共 ${pool.length} 題）`, "歷次累積", 0, 0);
+
+      document.getElementById("wrongCenterView").classList.add("hidden");
+      document.getElementById("resultView").classList.remove("hidden");
+      document.getElementById("resultTitle").textContent = `📕 累積錯題本弱點總體檢（共 ${pool.length} 題）`;
+      document.getElementById("resultScore100").textContent = `待補強`;
+      document.getElementById("resultRawScore").textContent = `${pool.length} 題`;
+      document.getElementById("resultCorrectCount").textContent = `0 / ${pool.length}`;
+      document.getElementById("resultTimeSpent").textContent = `累積紀錄`;
+      document.getElementById("cloudSyncBanner").textContent = `📌 此為根據目前錯題本自動產生的弱點診斷、家長報告與 AI 補強提示詞`;
+
+      currentQuizQuestions = pool.map((q, idx) => ({ ...q, displayNum: idx + 1 }));
+      currentQuizConfig = { title: `累積錯題本重練（共 ${pool.length} 題）`, subject: "錯題複習", type: "wrong", questions: currentQuizQuestions };
+      userAnswers = fakeAnswers;
+      showWrongOnlyInReview = false;
+      renderReviewList();
+      renderDiagnosticSuite(diag);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyTextFallback(text, feedbackId) {
+      const done = () => {
+        const el = document.getElementById(feedbackId);
+        if (el) {
+          el.classList.remove("hidden");
+          setTimeout(() => el.classList.add("hidden"), 2800);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        done();
+      }
+    }
+
+    function copyParentReportText() {
+      copyTextFallback(window.__parentReportPlainText || "", "parentCopyToast");
+    }
+
+    function copyAIPromptText() {
+      const val = document.getElementById("aiPromptTextarea").value;
+      copyTextFallback(val, "promptCopyToast");
+    }
+
   </script>
 </body>
 </html>
