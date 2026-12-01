@@ -316,7 +316,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 南部"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第1題正解為 (A)。"
+      "exp": "(A)野柳岬、深澳、澳底、三貂角均位於臺灣北部（東北角）沿海。該區因山脈逼近海岸且受海水侵蝕，形成岬角與海灣相間的「岬灣海岸」，地名中常見「岬」、「角」、「澳」等字。"
     },
     {
       "id": "chengzheng_geo_2",
@@ -332,7 +332,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 洲潟海岸"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第2題正解為 (D)。"
+      "exp": "(D)新竹位於臺灣西部沿海，河川搬運泥沙量豐富，海岸線平直、沿岸海水較淺，屬於堆積作用旺盛的「沙岸（洲潟海岸）」。"
     },
     {
       "id": "chengzheng_geo_3",
@@ -348,7 +348,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 珊瑚礁島"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第3題正解為 (D)。"
+      "exp": "(D)東沙島位於南海北部低緯度熱帶海域，水溫高且清澈，是由造礁珊瑚遺骸長期堆積並露出海面形成的「珊瑚礁島」（與琉球嶼、太平島同類）。"
     },
     {
       "id": "chengzheng_geo_4",
@@ -364,7 +364,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 珊瑚礁島"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第4題正解為 (B)。"
+      "exp": "(B)綠島與龜山島皆由海底火山噴發的岩漿冷卻堆積而成，屬於「火山島」，因此島嶼周邊仍留有豐富的地熱與海底溫泉資源。"
     },
     {
       "id": "chengzheng_geo_5",
@@ -380,7 +380,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 琉球嶼"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第5題正解為 (C)。",
+      "exp": "(C)原與大陸相連、因海水面上升淹沒低地而與大陸分離的島嶼稱為「大陸島」，臺灣周邊代表為金門列嶼與馬祖列嶼。(A)(B)為火山島，(D)為珊瑚礁島。",
       "imgKey": "chengzheng_geo_q5",
       "img": "images/chengzheng_geo_q5.png"
     },
@@ -398,7 +398,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 山地主要分布區"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第6題正解為 (A)。"
+      "exp": "(A)臺灣東部（花東縱谷一帶）正好位於「歐亞板塊」與「菲律賓海板塊」的聚合交界帶上，板塊擠壓運動最為劇烈，因此地震發生頻率遠高於西部。"
     },
     {
       "id": "chengzheng_geo_7",
@@ -432,7 +432,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 丙丁"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第8題正解為 (C)。"
+      "exp": "(C)臺灣東部屬於「斷層海岸」，特徵為山脈緊鄰太平洋、海岸線陡直（甲）、沿岸平原狹窄（丙）且海水深邃；乙、戊為西部沙岸特徵，丁為北部岬灣海岸特徵。"
     },
     {
       "id": "chengzheng_geo_9",
@@ -448,7 +448,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 雪山山脈"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第9題正解為 (D)。"
+      "exp": "(D)分隔臺北盆地與宜蘭平原的山脈為「雪山山脈」，無論是國道5號（雪山隧道）或北宜公路，皆是穿越或盤繞雪山山脈往來北宜兩地。"
     },
     {
       "id": "chengzheng_geo_10",
@@ -464,7 +464,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 地處板塊接觸帶"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第10題正解為 (D)。"
+      "exp": "(D)臺灣位於歐亞板塊與菲律賓海板塊的接觸帶，地殼活動頻繁、岩漿活動旺盛，使大屯火山群（陽明山國家公園）具備豐富的火山地形、地熱與溫泉。"
     },
     {
       "id": "chengzheng_geo_11",
@@ -480,7 +480,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 東沙島、太平島"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第11題正解為 (D)。"
+      "exp": "(D)東沙島（屬東沙群島）與太平島（屬南沙群島）皆位於臺灣西南方的南海海域，是我國在南海的重要領土；(A)位於東海／東北外海，(B)位於太平洋，(C)位於臺灣海峽西側。"
     },
     {
       "id": "chengzheng_geo_12",
@@ -496,7 +496,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 喜馬拉雅山每年都會升高數公分"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第12題正解為 (C)。"
+      "exp": "(C)河水侵蝕太魯閣峽谷屬於來自地球外部的「外營力（水力作用）」。(C)暴雨與洪水同樣屬於外營力；(A)火山爆發、(B)板塊地震、(D)板塊擠壓造山皆屬於來自地球內部的「內營力」。"
     },
     {
       "id": "chengzheng_geo_13",
@@ -512,7 +512,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 廣布魚塭養殖虱目魚"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第13題正解為 (A)。"
+      "exp": "(A)嘉南平原沿海為泥沙堆積的「沙岸（洲潟海岸）」，海水混濁且多沙洲、潟湖，適合牡蠣養殖（蚵架）與魚塭養殖（虱目魚）；珊瑚礁需清澈溫暖的海域，多見於恆春半島與小琉球，不會出現在嘉南沿海。"
     },
     {
       "id": "chengzheng_geo_14",
@@ -528,7 +528,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 鯤鯓"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第14題正解為 (C)。"
+      "exp": "(C)沿岸漂沙堆積形成露出海面的狹長沙洲（古稱「鯤鯓」），沙洲與陸地之間所圍成的半封閉平靜水域稱為「潟湖」（如七股潟湖、大鵬灣）。"
     },
     {
       "id": "chengzheng_geo_15",
@@ -544,7 +544,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 風化作用"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第15題正解為 (D)。"
+      "exp": "(D)野柳女王頭長期暴露在海風吹拂、日曬雨淋與海浪鹽分結晶下，岩石逐漸碎裂剝落，屬於外營力中的「風化作用」（與差異侵蝕）。"
     },
     {
       "id": "chengzheng_geo_16",
@@ -560,7 +560,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 海底火山噴發"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第16題正解為 (A)。",
+      "exp": "(A)由題意與正解可知該離島位於中國東南沿海（金門或馬祖，約東經118°～120°），屬於冰河期後海平面上升、沿海丘陵被海水淹沒而與大陸分離的「大陸島」。",
       "imgKey": "chengzheng_geo_q16",
       "img": "images/chengzheng_geo_q16.png"
     },
@@ -578,7 +578,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 陡直的峭壁、深切的峽谷"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第17題正解為 (B)。",
+      "exp": "(B)白沙屯媽祖遶境路線沿臺灣西部沿海（苗栗通霄至雲林北港）行進，該區段屬於西部「沙岸（洲潟海岸）」，沿岸多沙灘、沙洲與潟湖景觀。",
       "imgKey": "chengzheng_geo_q17",
       "img": "images/chengzheng_geo_q17.png"
     },
@@ -596,7 +596,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 分層設色圖"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第18題正解為 (C)。"
+      "exp": "(C)衛星影像（或航空照片）能涵蓋大範圍地表並定期拍攝最新畫面，可快速比對災前與災後的淹水、土石淤積範圍變化，最適合即時災情監測。"
     },
     {
       "id": "chengzheng_geo_19",
@@ -612,7 +612,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 進行海水淡化工程"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第19題正解為 (A)。"
+      "exp": "(A)依聯合國《海洋法公約》，擁有島嶼主權可向外主張 12 浬領海與 200 浬專屬經濟海域，因此東沙島與太平島能大幅延伸我國在南海的經濟海域與戰略空間。"
     },
     {
       "id": "chengzheng_geo_20",
@@ -628,7 +628,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 1"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第20題正解為 (B)。",
+      "exp": "(B)依聯合國《海洋法公約》，沿海國自領海基線起算 200 浬內的「專屬經濟海域」（包含 12 浬領海）皆享有海底自然資源（如油氣）的探勘與開採權，超出 200 浬則屬公海，故圖中位於 200 浬範圍內的共有 4 處。",
       "imgKey": "chengzheng_geo_q20",
       "img": "images/chengzheng_geo_q20.png"
     },
@@ -646,7 +646,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 立體地形圖"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第21題正解為 (A)。",
+      "exp": "(A)將地表海拔高度相同的各點連接成閉合曲線，用來表示地形高低起伏與坡度陡緩的地圖，稱為「等高線地形圖」。",
       "imgKey": "chengzheng_geo_q21",
       "img": "images/chengzheng_geo_q21.png"
     },
@@ -664,7 +664,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 台地"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第22題正解為 (A)。",
+      "exp": "(A)由第25題最高點約 950 公尺（未達 1,000 公尺高山標準）且等高線呈現多處和緩起伏的山頭，可判斷該地形為海拔 100～1,000 公尺之間、地勢起伏和緩的「丘陵」。",
       "imgKey": "chengzheng_geo_q21",
       "img": "images/chengzheng_geo_q21.png"
     },
@@ -682,7 +682,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 丁"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第23題正解為 (C)。",
+      "exp": "(C)在等高線地形圖中，等高線越「稀疏」代表水平距離長、坡度越緩；等高線越「密集」代表坡度越陡。丙剖面線所經之處等高線間距最寬（最稀疏），故平均坡度最緩。",
       "imgKey": "chengzheng_geo_q21",
       "img": "images/chengzheng_geo_q21.png"
     },
@@ -700,7 +700,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 丁"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第24題正解為 (D)。",
+      "exp": "(D)等高線判讀口訣「凸高為谷、凸低為脊」：等高線向海拔「高處」彎曲凸出者為河谷，路徑丁沿著等高線向高處凹入的谷線延伸，即為河谷路線。",
       "imgKey": "chengzheng_geo_q21",
       "img": "images/chengzheng_geo_q21.png"
     },
@@ -718,7 +718,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 1050公尺"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第25題正解為 (C)。",
+      "exp": "(C)等高線圖中，最內圈閉合等高線若為 900 公尺、等高距為 100 公尺，則山頂最高點高度必介於 900～1,000 公尺之間，故選 950 公尺。",
       "imgKey": "chengzheng_geo_q21",
       "img": "images/chengzheng_geo_q21.png"
     },
@@ -736,7 +736,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 南極國小"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第26題正解為 (A)。",
+      "exp": "(A)鼻頭國小位於新北市瑞芳區東北角鼻頭角岬灣海岸，校園緊鄰海蝕平臺與岬角海灣奇岩景觀；山腳國小位於苗栗苑裡（沙岸／丘陵），椰油國小位於蘭嶼（火山島），南極國小位於墾丁鵝鑾鼻（珊瑚礁海岸）。",
       "imgKey": "chengzheng_geo_q26",
       "img": "images/chengzheng_geo_q26.png"
     },
@@ -754,7 +754,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 斷層海岸如何形成"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第27題正解為 (C)。",
+      "exp": "(C)南極國小（墾丁國小鵝鑾分校）位於臺灣最南端的恆春半島鵝鑾鼻，當地海域溫暖清澈，屬於「珊瑚礁海岸」，因此海洋教育最著重珊瑚礁生態與保育。",
       "imgKey": "chengzheng_geo_q26",
       "img": "images/chengzheng_geo_q26.png"
     },
@@ -772,7 +772,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 澎湖群島"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第28題正解為 (A)。",
+      "exp": "(A)椰油國小位於「蘭嶼」，蘭嶼與龜山島、綠島、澎湖群島皆屬於「火山島」；唯獨「金門列嶼」是海水上升淹沒沿海丘陵所形成的「大陸島」，成因與蘭嶼不同。",
       "imgKey": "chengzheng_geo_q26",
       "img": "images/chengzheng_geo_q26.png"
     },
@@ -790,7 +790,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 東沙島"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第29題正解為 (C)。",
+      "exp": "(C)位於臺灣海峽、由海底裂隙式火山噴發形成玄武岩方山與柱狀節理地形的群島為「澎湖群島」；綠島、蘭嶼位於太平洋，東沙島為南海珊瑚礁島。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -808,7 +808,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) D"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第30題正解為 (C)。",
+      "exp": "(C)澎湖群島位於臺灣本島西側的臺灣海峽中央，對應圖中代號 C 的位置。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -826,7 +826,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 彭佳嶼"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第31題正解為 (C)。",
+      "exp": "(C)位於宜蘭縣頭城鎮（蘭陽平原）東方外海的火山島為「龜山島」，因外型酷似浮龜而得名。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -844,7 +844,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) D"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第32題正解為 (B)。",
+      "exp": "(B)龜山島位於臺灣東北部宜蘭外海，對應圖中代號 B 的位置。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -862,7 +862,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 東南方"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第33題正解為 (B)。",
+      "exp": "(B)太平島位於臺灣本島的「西南方」南海海域（北緯10°、東經114°），因此從太平島返回臺灣本島，航向應朝「東北方」移動。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -880,7 +880,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 金門列嶼"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第34題正解為 (D)。",
+      "exp": "(D)金門列嶼因過去東北季風強勁、林木稀少，居民設立「風獅爺」鎮風辟邪，並保有豐富的閩南古厝與戰地坑道遺跡（馬祖為閩東建築）。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -898,7 +898,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) D"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第35題正解為 (B)。",
+      "exp": "(B)金門列嶼位於福建省廈門灣外海（較偏南方），對應圖中代號 乙（甲為較北側的馬祖列嶼）。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -916,7 +916,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 臺江國家公園"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第36題正解為 (C)。",
+      "exp": "(C)我國第七座國家公園、也是首座海洋型國家公園，涵蓋南海東沙島與完整環礁地形者，即為「東沙環礁國家公園」。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -934,7 +934,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) D"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第37題正解為 (B)。",
+      "exp": "(B)東沙環礁國家公園位於臺灣西南方的南海北部海域，對應圖中代號 b 的位置。",
       "imgKey": "chengzheng_geo_q29",
       "img": "images/chengzheng_geo_q29.png"
     },
@@ -952,7 +952,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 彰化平原"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第38題正解為 (B)。",
+      "exp": "(B)從臺北盆地走國道5號（經雪山隧道）穿越雪山山脈後，抵達的東北部三角形沖積平原即為「宜蘭平原」。",
       "imgKey": "chengzheng_geo_q38",
       "img": "images/chengzheng_geo_q38.png"
     },
@@ -970,7 +970,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 中央山脈"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第39題正解為 (D)。",
+      "exp": "(D)由宜蘭蘇澳往南行駛蘇花公路至花蓮時，面朝南方，左手邊（東側）是太平洋，右手邊（西側）緊鄰的陡峭高山為「中央山脈」（清水斷崖即為中央山脈東側斷層）。",
       "imgKey": "chengzheng_geo_q38",
       "img": "images/chengzheng_geo_q38.png"
     },
@@ -988,7 +988,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 大西洋"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第40題正解為 (A)。",
+      "exp": "(A)臺灣本島東側緊鄰的大洋為「太平洋」，蘇花公路沿線即面向太平洋。",
       "imgKey": "chengzheng_geo_q38",
       "img": "images/chengzheng_geo_q38.png"
     },
@@ -1006,7 +1006,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 花東縱谷平原"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第41題正解為 (D)。",
+      "exp": "(D)夾在中央山脈（西側）與海岸山脈（東側）之間的狹長河谷平原為「花東縱谷平原」，往南行駛時左側即為海岸山脈。",
       "imgKey": "chengzheng_geo_q38",
       "img": "images/chengzheng_geo_q38.png"
     },
@@ -1024,7 +1024,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 歐亞板塊、菲律賓海板塊"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第42題正解為 (D)。"
+      "exp": "(D)臺灣位於「歐亞板塊」與「菲律賓海板塊」的聚合交界帶上，兩大板塊互相推擠造就了臺灣高聳多山的地形。"
     },
     {
       "id": "chengzheng_geo_43",
@@ -1040,7 +1040,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 碳酸鈣"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第43題正解為 (B)。"
+      "exp": "(B)臺灣氣候高溫多雨，土壤受強烈淋溶與風化作用，可溶性礦物質流失，留下不易溶解的「氧化鐵」與氧化鋁，使土壤呈現紅棕色（紅土）。"
     },
     {
       "id": "chengzheng_geo_44",
@@ -1056,7 +1056,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 丘陵"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第44題正解為 (A)。"
+      "exp": "(A)臺灣的「台地」（如林口台地、桃園台地、大肚台地、八卦台地）多由古代河口沖積扇受地殼抬升而成，表層歷經長期風化淋溶，廣泛分布紅土礫石層。"
     },
     {
       "id": "chengzheng_geo_45",
@@ -1072,7 +1072,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 埔里盆地"
       ],
       "ans": 2,
-      "exp": "依誠正國中地理科解答表第45題正解為 (C)。"
+      "exp": "(C)位於臺中盆地西側、頂部平坦四周陡降的台地為「大肚台地」（成功嶺即位於大肚台地南端）；林口台地位於臺北盆地西側。"
     },
     {
       "id": "chengzheng_geo_46",
@@ -1088,7 +1088,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 山脈東西走向，海拔高度低"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第46題正解為 (B)。",
+      "exp": "(B)受板塊劇烈擠壓影響，臺灣地形以山地與丘陵為主（約佔全島面積三分之二），呈現「地勢高聳、山多平原少」的特徵，山脈大致呈東北—西南（或南北）走向，且缺乏高原。",
       "imgKey": "chengzheng_geo_q46",
       "img": "images/chengzheng_geo_q46.png"
     },
@@ -1106,7 +1106,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 花東縱谷平原"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第47題正解為 (D)。",
+      "exp": "(D)歐亞板塊與菲律賓海板塊的縫合線正好沿著「花東縱谷平原」延伸（如花蓮玉里大橋即橫跨兩大板塊交界）。",
       "imgKey": "chengzheng_geo_q46",
       "img": "images/chengzheng_geo_q46.png"
     },
@@ -1124,7 +1124,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 花東縱谷平原"
       ],
       "ans": 3,
-      "exp": "依誠正國中地理科解答表第48題正解為 (D)。",
+      "exp": "(D)花東縱谷平原位於花蓮與臺東之間（臺灣東部）；(A)濁水溪沖積平原（彰化平原）、(B)嘉南平原、(C)屏東平原皆位於臺灣西半部。",
       "imgKey": "chengzheng_geo_q46",
       "img": "images/chengzheng_geo_q46.png"
     },
@@ -1142,7 +1142,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 阿里山山脈"
       ],
       "ans": 1,
-      "exp": "依誠正國中地理科解答表第49題正解為 (B)。",
+      "exp": "(B)「中央山脈」縱貫臺灣南北，是全島最主要的脊梁山脈，也是臺灣東、西部大多數河川的分水嶺。",
       "imgKey": "chengzheng_geo_q46",
       "img": "images/chengzheng_geo_q46.png"
     },
@@ -1160,7 +1160,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 臺中盆地、桃園台地、新竹丘陵"
       ],
       "ans": 0,
-      "exp": "依誠正國中地理科解答表第50題正解為 (A)。",
+      "exp": "(A)由北向南沿西部高速公路行駛，依序會經過：林口台地 → 桃園台地 → 新竹丘陵（與苗栗丘陵） → 臺中盆地，故選(A)。",
       "imgKey": "chengzheng_geo_q46",
       "img": "images/chengzheng_geo_q46.png"
     },
@@ -1178,7 +1178,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 乙丙戊"
       ],
       "ans": 0,
-      "exp": "依桃園國中地理科解答表第16題正解為 (A)。"
+      "exp": "(A)龜山島是由海底火山噴發形成的「火山島」，成因相同的島嶼還有(乙)蘭嶼、(丁)釣魚臺列嶼（以及綠島、澎湖群島）；(甲)金門列嶼為大陸島，(丙)小琉球、(戊)東沙島為珊瑚礁島。"
     },
     {
       "id": "taoyuan_geo_17",
@@ -1194,7 +1194,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 澎湖群島上的「柱狀玄武岩」"
       ],
       "ans": 2,
-      "exp": "依桃園國中地理科解答表第17題正解為 (C)。"
+      "exp": "(C)野柳「女王頭」是由海風吹拂與海浪侵蝕等「外營力（風化與差異侵蝕）」雕塑而成；(A)海底溫泉、(B)小油坑噴氣孔、(D)玄武岩火山地形皆為地球內部岩漿活動所致的「內營力」。"
     },
     {
       "id": "taoyuan_geo_18",
@@ -1210,7 +1210,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 等高線圖(D)"
       ],
       "ans": 0,
-      "exp": "依桃園國中地理科解答表第18題正解為 (A)。",
+      "exp": "(A)有「千埤之鄉」別稱的縣市為桃園市，其主要地形為「桃園台地」。台地頂部平坦寬廣（中央等高線稀疏）、四周邊緣坡度陡峭（外圍等高線密集），對應等高線圖(A)。",
       "imgKey": "taoyuan_geo_q18",
       "img": "images/taoyuan_geo_q18.png"
     },
@@ -1228,7 +1228,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 臺東縣"
       ],
       "ans": 1,
-      "exp": "依桃園國中地理科解答表第19題正解為 (B)。"
+      "exp": "(B)分層設色圖中「綠色」代表海拔低平的「平原」地形。雲林縣全境幾乎位於嘉南平原（與濁水溪沖積平原）上，地勢平坦，綠色比例最高；南投、花蓮、臺東則多高山，以黃褐色為主。"
     },
     {
       "id": "taoyuan_geo_20",
@@ -1244,7 +1244,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 玥玥旅行社：「痛風美食家—烤蚵炸蝦吃到爽」"
       ],
       "ans": 3,
-      "exp": "依桃園國中地理科解答表第20題正解為 (D)。"
+      "exp": "(D)阿里山位於「嘉義縣」，嘉義縣沿海（東石、布袋一帶）屬於西部「沙岸（洲潟海岸）」，外海有外傘頂洲圍成潟湖，盛產牡蠣（烤蚵）與蝦蟹養殖，故選(D)。(A)在花蓮，(B)在恆春／離島，(C)在宜蘭。"
     },
     {
       "id": "taoyuan_geo_21",
@@ -1260,7 +1260,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 檜木林"
       ],
       "ans": 2,
-      "exp": "依桃園國中地理科解答表第21題正解為 (C)。"
+      "exp": "(C)臺南州（今雲嘉南地區）沿海為平直寬廣的沙岸，且夏雨冬乾、日照充足、蒸發旺盛，自古即為全臺最重要的曬鹽區，廣布「鹽田」（如七股、北門、布袋鹽田）。"
     },
     {
       "id": "taoyuan_geo_22",
@@ -1276,7 +1276,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 沙岸→岬灣海岸→沙岸→斷層海岸→珊瑚礁海岸→沙岸"
       ],
       "ans": 3,
-      "exp": "依桃園國中地理科解答表第22題正解為 (D)。"
+      "exp": "(D)從桃園永安漁港（西部沙岸）順時針出發：先經北部／東北角（岬灣海岸）→ 宜蘭蘭陽平原沿海（沙岸）→ 蘇花與花東沿海（斷層海岸）→ 恆春半島／屏東沿海（珊瑚礁海岸）→ 西南部與西部沿海回到桃園（沙岸），故選(D)。"
     },
     {
       "id": "taoyuan_geo_23",
@@ -1292,7 +1292,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) (121.9°E, 24.8°N)"
       ],
       "ans": 1,
-      "exp": "依桃園國中地理科解答表第23題正解為 (B)。"
+      "exp": "(B)擁有戰地風光、閩南傳統聚落與「風獅爺」文化的是「金門列嶼」，其地理位置在臺灣海峽西側、福建省廈門外海，經緯度約為 (118.4°E, 24.4°N)。(A)為蘭嶼，(C)為東沙島，(D)為龜山島。"
     },
     {
       "id": "taoyuan_geo_24",
@@ -1308,7 +1308,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 苗栗縣"
       ],
       "ans": 1,
-      "exp": "依桃園國中地理科解答表第24題正解為 (B)。",
+      "exp": "(B)海蝕門、海蝕平臺等奇岩怪石是「岬灣海岸（岩岸）」受海浪與風化差異侵蝕的典型地景，象鼻岩位於「新北市」瑞芳區深澳岬角；雲林、臺中、苗栗沿海皆以沙岸為主。",
       "imgKey": "taoyuan_geo_q24",
       "img": "images/taoyuan_geo_q24.png"
     },
@@ -1326,7 +1326,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 災區的等高線地形圖"
       ],
       "ans": 0,
-      "exp": "依桃園國中地理科解答表第25題正解為 (A)。"
+      "exp": "(A)衛星影像能真實記錄地表即時的地貌與覆蓋狀態，透過比對災害發生前後的衛星影像，最能精準判別洪水淹沒與土石流波及的範圍。"
     },
     {
       "id": "taoyuan_geo_26",
@@ -1342,7 +1342,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 「老師，我大致上是由北往南拍攝，照片裡的A山脈是海岸山脈，B山脈則是中央山脈。」"
       ],
       "ans": 3,
-      "exp": "依桃園國中地理科解答表第26題正解為 (D)。",
+      "exp": "(D)花東縱谷平原的「西側」是中央山脈、「東側」是海岸山脈。當拍攝者面向南方（由北往南拍攝）時，左手邊（東側）A 為海岸山脈，右手邊（西側）B 為中央山脈。",
       "group": "【題組一】去年四月花蓮強震使地質鬆動；今年七月豪雨於光復鄉馬太鞍溪上游形成堰塞湖；九月樺加沙颱風強降水造成堰塞湖溢流，泥水土石下泄衝擊光復市區。請回答第23～26題：",
       "imgKey": "taoyuan_geo_q26",
       "img": "images/taoyuan_geo_q26.png"
@@ -1361,7 +1361,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 「即刻向東南方出發，盡速到制高點C點。」"
       ],
       "ans": 2,
-      "exp": "依桃園國中地理科解答表第27題正解為 (C)。",
+      "exp": "(C)在等高線地形圖上，封閉圓圈最內側且數值最高處為山頂制高點（A點）；依地圖方位標判讀，A點位於大本營★處的「東北方」，故應向東北方出發前往A點。",
       "group": "【題組二】三國戰略遊戲等高線地形圖戰役情境，請回答第27～30題：",
       "imgKey": "taoyuan_geo_q27",
       "img": "images/taoyuan_geo_q27.png"
@@ -1380,7 +1380,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 921公尺"
       ],
       "ans": 0,
-      "exp": "依桃園國中地理科解答表第28題正解為 (A)。",
+      "exp": "(A)判讀等高線地形圖的數值與等高距（100公尺），D點位於 400 公尺與 500 公尺兩條等高線之間，因此海拔高度介於 400～500 公尺，最可能為 473 公尺。",
       "group": "【題組二】三國戰略遊戲等高線地形圖戰役情境，請回答第27～30題：",
       "imgKey": "taoyuan_geo_q27",
       "img": "images/taoyuan_geo_q27.png"
@@ -1399,7 +1399,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 丁路線"
       ],
       "ans": 1,
-      "exp": "依桃園國中地理科解答表第29題正解為 (B)。",
+      "exp": "(B)依據等高線判讀口訣「凸高為谷、凸低為脊」，乙路線所經過的等高線皆向海拔「高處」彎曲凸出，代表該處為地勢低凹、水流匯集的「河谷」，故選乙路線。",
       "group": "【題組二】三國戰略遊戲等高線地形圖戰役情境，請回答第27～30題：",
       "imgKey": "taoyuan_geo_q27",
       "img": "images/taoyuan_geo_q27.png"
@@ -1418,7 +1418,7 @@ window.EXTERNAL_QUESTION_BANK = {
         "(D) 兩山之間的谷地"
       ],
       "ans": 3,
-      "exp": "依桃園國中地理科解答表第30題正解為 (D)。",
+      "exp": "(D)B點位於兩座山頭（高地）之間相對低平的鞍部／谷地位置，兩側地勢較高、中間凹下，因此畫面最接近「兩山之間的谷地」。",
       "group": "【題組二】三國戰略遊戲等高線地形圖戰役情境，請回答第27～30題：",
       "imgKey": "taoyuan_geo_q27",
       "img": "images/taoyuan_geo_q27.png"
