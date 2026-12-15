@@ -587,7 +587,7 @@ var SUBJECT_CN=(KIND==="progress"&&typeof CONFIG!=="undefined"&&CONFIG.subject)?
 var BASE_ID="annie_sync_"+KIND+"_"+STORAGE_KEY;
 var PREFIX="ANNIE_SYNC_V1:";
 var CHUNK=30000, MAXCHARS=240000;
-var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false;
+var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false,lastCloud=null,failCount=0,retryTimer=null;
 function hash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return s.length+":"+h}
 function readLocalRaw(){try{return localStorage.getItem(STORAGE_KEY)||""}catch(e){return""}}
 function readLocal(){try{return JSON.parse(readLocalRaw())}catch(e){return null}}
@@ -622,7 +622,11 @@ function mergeProgress(a,b){ /* a=雲端 b=本機，回傳合併後（不含 ses
  [a.history||[],b.history||[]].forEach(function(hist){
   hist.forEach(function(r){if(!r)return;
    var key=[r.time,r.title,r.score,r.correct,r.total].join("|");
-   if(!hmap[key]||(r.details&&!hmap[key].details))hmap[key]=r;});
+   if(!hmap[key])hmap[key]=r;
+   else{var keep=(r.details&&!hmap[key].details)?r:hmap[key];
+    var other=keep===r?hmap[key]:r;
+    if(other.uploaded&&!keep.uploaded){keep=Object.assign({},keep,{uploaded:true,uploadStatus:"sent"});}
+    hmap[key]=keep;}});
  });
  out.history=Object.values(hmap).sort(function(p,q){return String(q.time||"").localeCompare(String(p.time||""))}).slice(0,50);
  return out;
@@ -661,11 +665,15 @@ function localPayloadData(){
 function applyMerged(merged){
  if(KIND==="progress"){
   var local=readLocal()||{};
+  try{if(Array.isArray(local.history)&&local.history.length>(merged.history||[]).length)
+   localStorage.setItem(STORAGE_KEY+"_backup_history",JSON.stringify({at:new Date().toISOString(),history:local.history}));}catch(e){}
   var next=Object.assign({},local,merged); /* session 保留本機 */
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}catch(e){}
   if(typeof S!=="undefined"&&S&&typeof S==="object"){
    S.seen=merged.seen;S.concepts=merged.concepts;S.history=merged.history;
-   if(!S.session&&typeof home==="function"){try{home()}catch(e){}}
+   if((typeof VIEW==="undefined"||VIEW==="home")&&typeof home==="function"){
+    var _y=window.scrollY||0;try{home();window.scrollTo(0,_y);}catch(e){}}
+   if(typeof flushPendingUploads==="function"){try{flushPendingUploads()}catch(e){}}
   }
  }else{
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(merged))}catch(e){}
@@ -674,21 +682,42 @@ function applyMerged(merged){
  lastHash=hash(readLocalRaw());
 }
 /* ---------- 雲端讀寫 ---------- */
-function parseCloud(resources){
- var parts={};
+function parseCloudState(resources){
+ var items=resources.filter(function(r){return r&&String(r.id||"").indexOf(BASE_ID)===0});
+ if(!items.length)return{data:null,present:false,error:false};
+ var parts={},totals={};
  resources.forEach(function(r){
   if(!r||String(r.id||"").indexOf(BASE_ID)!==0)return;
   var notes=String(r.notes||"");
   if(notes.indexOf(PREFIX)!==0)return;
   var rest=notes.slice(PREFIX.length);
   var m=rest.match(/^(\d+)\/(\d+):/);if(!m)return;
-  parts[Number(m[1])]={total:Number(m[2]),text:rest.slice(m[0].length)};
+  if(parts[Number(m[1])])parts[Number(m[1])].dup=true;
+  parts[Number(m[1])]={total:Number(m[2]),text:rest.slice(m[0].length),dup:!!(parts[Number(m[1])]&&parts[Number(m[1])].dup)};
+  totals[Number(m[2])]=1;
  });
  var idx=Object.keys(parts).map(Number);
- if(!idx.length)return null;
+ if(!idx.length||Object.keys(totals).length!==1)return{data:null,present:true,error:true};
  var total=parts[idx[0]].total,buf="";
- for(var i=1;i<=total;i++){if(!parts[i])return null;buf+=parts[i].text}
- try{var blob=JSON.parse(buf);return blob&&blob.data!==undefined?blob.data:null}catch(e){return null}
+ for(var i=1;i<=total;i++){if(!parts[i]||parts[i].dup)return{data:null,present:true,error:true};buf+=parts[i].text}
+ try{var blob=JSON.parse(buf);
+  if(!blob||blob.data===undefined)return{data:null,present:true,error:true};
+  return{data:blob.data,present:true,error:false}}catch(e){return{data:null,present:true,error:true}}
+}
+function parseCloud(resources){return parseCloudState(resources).data}
+function isEmptyData(d){
+ if(KIND==="progress")return!d||(!Object.keys(d.seen||{}).length&&
+  !Object.keys(d.concepts||{}).length&&!(d.history||[]).length);
+ return!Array.isArray(d)||!d.length;
+}
+function wouldShrink(cloud,merged){
+ if(!cloud)return false;
+ if(KIND==="progress"){
+  return (cloud.history||[]).length>(merged.history||[]).length||
+   Object.keys(cloud.seen||{}).length>Object.keys(merged.seen||{}).length||
+   Object.keys(cloud.concepts||{}).length>Object.keys(merged.concepts||{}).length;
+ }
+ return Array.isArray(cloud)&&cloud.length>(merged||[]).length;
 }
 function buildResources(cloudResources,data){
  var blob=JSON.stringify({v:1,kind:KIND,subject:SUBJECT_CN,updatedAt:new Date().toISOString(),data:data});
@@ -715,45 +744,74 @@ function buildResources(cloudResources,data){
  });
  return kept;
 }
-function syncNow(){
- if(syncing){queued=true;return Promise.resolve(false)}
- syncing=true;setBadge("☁️ 同步中…");
+function pullCloud(){
  return fetch(SYNC_URL+"?action=getAll&t="+Date.now())
   .then(function(res){return res.json()})
   .then(function(result){
    if(!result||result.status!=="success"||!Array.isArray(result.data)||!Array.isArray(result.history))
     throw new Error("getAll format");
-   var cloudData=parseCloud(result.data);
-   var merged=mergeData(cloudData,localPayloadData());
+   var st=parseCloudState(result.data);
+   if(st.error)throw new Error("cloud sync data unreadable; abort push");
+   return{data:result.data,history:result.history,cloudData:st.data,present:st.present};
+  });
+}
+function syncNow(){
+ if(syncing){queued=true;return Promise.resolve(false)}
+ syncing=true;setBadge("☁️ 同步中…");
+ return pullCloud()
+  .then(function(first){
+   lastCloud=first;
+   var merged=mergeData(first.cloudData,localPayloadData());
+   if(wouldShrink(first.cloudData,merged))throw new Error("merge would shrink; abort push");
    applyMerged(merged);
-   var payload={action:"syncAll",data:buildResources(result.data,merged),history:result.history};
-   return fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(payload)}).then(function(res){return res.json()});
+   if(isEmptyData(merged)){pullDone=true;failCount=0;
+    setBadge("☁️ 已同步（尚無進度）");return null;}
+   /* push 前再 pull 一次，避免整包 data 覆蓋其他科目剛更新的同步資料 */
+   return pullCloud().then(function(fresh){
+    lastCloud=fresh;
+    var merged2=mergeData(fresh.cloudData,localPayloadData());
+    if(wouldShrink(fresh.cloudData,merged2))throw new Error("merge would shrink; abort push");
+    applyMerged(merged2);
+    if(isEmptyData(merged2))return null;
+    var payload={action:"syncAll",data:buildResources(fresh.data,merged2),history:fresh.history};
+    return fetch(SYNC_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:JSON.stringify(payload)}).then(function(res){return res.json()});
+   });
   })
   .then(function(result){
+   if(result===null)return true;
    if(!result||result.status!=="success")throw new Error("syncAll fail");
-   pullDone=true;setBadge("☁️ 已同步");return true;
+   pullDone=true;failCount=0;setBadge("☁️ 已同步");return true;
   })
   .catch(function(err){
-   setBadge("☁️ 離線待同步（已存本機）");return false;
+   failCount++;setBadge("☁️ 待同步（已存本機，會自動重試）");
+   clearTimeout(retryTimer);
+   retryTimer=setTimeout(syncNow,[5000,15000,30000,60000][Math.min(failCount-1,3)]);
+   return false;
   })
-  .then(function(ok){syncing=false;
-   if(queued){queued=false;schedule(300)}
+  .then(function(ok){syncing=false;lastHash=hash(readLocalRaw());
+   if(queued){queued=false;schedule(200)}
    return ok;});
 }
 function schedule(ms){
  clearTimeout(debounce);
- debounce=setTimeout(syncNow,ms||2500);
+ debounce=setTimeout(syncNow,ms||800);
 }
 /* 偵測本機變更（作答/訂正後 debounce 同步） */
 setInterval(function(){
  var h=hash(readLocalRaw());
  if(lastHash===null){lastHash=h;return}
- if(h!==lastHash){lastHash=h;schedule(2500)}
-},2000);
-window.addEventListener("pagehide",function(){
- /* 本機已由原程式存好；下次開啟 pull 合併補同步 */
-});
+ if(h!==lastHash){lastHash=h;setBadge("☁️ 待同步…");schedule(800)}
+},800);
+function flushOnHide(){
+ var h=hash(readLocalRaw());
+ if(h===lastHash&&pullDone)return;
+ /* 不用舊雲端快照 sendBeacon 整包覆蓋（會回退其他科目）；走 pull-merge-push */
+ syncNow();
+}
+window.addEventListener("pagehide",flushOnHide);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden")flushOnHide();});
 function init(){
  makeBadge();
  lastHash=hash(readLocalRaw());
