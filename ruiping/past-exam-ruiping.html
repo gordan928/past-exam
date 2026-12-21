@@ -1539,6 +1539,7 @@
               標準答案：<span class="text-emerald-700">${ansLabel}</span>
             </div>
           </div>
+          ${item.group ? `<div class="text-xs bg-amber-50/80 border-l-2 border-amber-400 p-2.5 rounded-r-lg text-slate-700 whitespace-pre-line mb-3">${item.group}</div>` : ""}
           <p class="text-base font-medium text-slate-800 mb-3 whitespace-pre-line">${item.q}</p>
           ${item.imgKey ? `<div class="my-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center"><img src="${customImages[item.imgKey] || 'images/' + item.imgKey + '.jpg'}" onclick="openLightbox(this.src)" title="點擊放大檢視" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in" onerror="this.parentElement.style.display='none'"/></div>` : ""}
           <div class="space-y-1.5 mb-3">
