@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>桃園市立瑞坪國中｜歷屆段考考古題專區（七科整合）</title>
+  <title>桃園市立瑞坪國中｜歷屆段考考古題專區</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.MathJax = {
@@ -17,6 +17,14 @@
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <!-- 自動載入 GitHub 上的外部題庫檔 questions.js（帶時間戳防快取） -->
   <script>document.write('<script src="questions.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-1.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-2.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-3.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-4.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-5.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-6.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-7.js?t=' + Date.now() + '"><\/script>');</script>
+  <script>document.write('<script src="images-data-8.js?t=' + Date.now() + '"><\/script>');</script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
     body {
@@ -192,15 +200,20 @@
         </div>
       </div>
 
-      <!-- 雙維度篩選器：科目切換 + 學年度/段考切換 -->
+      <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm font-bold">📌 國一上第三次段考（112＋113學年五科）：答案為逐題判讀（來源無解答）；英文聽力無音檔未收入；國文國字注音／解釋、數學非選擇題已改為選擇題列入。圖表題附原卷該頁圖。</div>
+      <!-- 三維度篩選器：年級 + 科目 + 學年度/段考 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div>
-          <div class="text-xs font-bold text-slate-500 mb-2">① 選擇科目：</div>
+          <div class="text-xs font-bold text-slate-500 mb-2">① 選擇年級：</div>
+          <div id="gradeTabsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="border-t border-slate-100 pt-4">
+          <div class="text-xs font-bold text-slate-500 mb-2">② 選擇科目：</div>
           <div id="subjectTabsContainer" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="border-t border-slate-100 pt-4">
-          <div class="text-xs font-bold text-slate-500 mb-2">② 選擇學年度 / 段考期別：</div>
+          <div class="text-xs font-bold text-slate-500 mb-2">③ 選擇學年度 / 段考期別：</div>
           <div id="yearTabsContainer" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
@@ -606,6 +619,7 @@
     let wrongIds = [];
     let wrongRecords = {};
     let gasWebAppUrl = "https://script.google.com/macros/s/AKfycbylrN8yo5MPXVKmSXUWs2WKGMfsDyXk32ynhq0LXaiuEWb4y9gKFZdSj_5dPldHse53/exec";
+    let selectedGradeFilter = "ALL";
     let selectedSubjectFilter = "ALL";
     let selectedYearFilter = "ALL";
     let currentPracticeMode = "exam";
@@ -618,7 +632,7 @@
     let showWrongOnlyInReview = false;
 
     const STORAGE_KEYS = {
-      BANK: "ruiping_bank_v1",
+      BANK: "ruiping_bank_preview_v1",
       IMAGES: "ruiping_custom_images_v1",
       WRONG: "ruiping_wrong_ids_v1",
       WRONG_RECORDS: "ruiping_wrong_records_v1",
@@ -651,14 +665,14 @@
         ? window.EXTERNAL_QUESTION_BANK.questions
         : (Array.isArray(window.EXTERNAL_QUESTION_BANK) ? window.EXTERNAL_QUESTION_BANK : null);
 
-      const cloudImages = (window.EXTERNAL_QUESTION_BANK && window.EXTERNAL_QUESTION_BANK.customImages)
-        ? window.EXTERNAL_QUESTION_BANK.customImages
-        : {};
+      const cloudImages = Object.assign({},
+        (window.EXTERNAL_QUESTION_BANK && window.EXTERNAL_QUESTION_BANK.customImages) || {},
+        ...[1,2,3,4,5,6,7,8].map(i => window['RP_PAGE_IMAGES_' + i] || {}));
 
       const baseQuestions = (cloudQuestions || [...DEFAULT_BANK]).map(q => ({
         ...q,
         school: q.school || "桃園市立瑞坪國中",
-        subject: normalizeSubject(q.subject)
+        subject: normalizeSubject(q.subject), grade: q.grade || "國一"
       }));
 
       try {
@@ -666,12 +680,13 @@
         if (savedBank && Array.isArray(savedBank)) {
           const map = new Map();
           baseQuestions.forEach(q => map.set(q.id, q));
+          const REMOVED_IDS = new Set(["rp112_3_chi_4", "rp112_3_chi_40", "rp113_3_chi_13", "rp113_3_chi_20", "rp113_3_chi_24", "rp113_3_chi_25", "rp113_3_chi_35", "rp113_3_chi_40", "rp112_3_math_12", "rp112_3_math_13", "rp113_3_math_18", "rp112_3_soc_27", "rp112_3_soc_50", "rp112_3_sci_49", "rp113_3_sci_14", "rp112_3_eng_16", "rp113_3_eng_16", "rp113_3_eng_44"]);
           savedBank.forEach(q => {
-            if (!map.has(q.id)) {
+            if (!map.has(q.id) && !REMOVED_IDS.has(q.id)) {
               map.set(q.id, {
                 ...q,
                 school: q.school || "桃園市立瑞坪國中",
-                subject: normalizeSubject(q.subject)
+                subject: normalizeSubject(q.subject), grade: q.grade || "國一"
               });
             }
           });
@@ -730,7 +745,14 @@
       }
     }
 
-    // ==================== 首頁渲染（科目 + 學年度雙維度篩選） ====================
+    const PAPER_NOTES = {
+      "國一｜國文｜112上第三次段考": "國字注音＋解釋非選擇題30分已改選擇題列入；疑慮題2題已移除，本頁滿分97分",
+      "國一｜數學｜112上第三次段考": "原卷非選擇題題目未附（推定12分）未收入；疑慮題2題已移除，本頁滿分81分",
+      "國一｜數學｜113上第三次段考": "非選擇題16分已改選擇題列入；疑慮題1題已移除，本頁滿分96分",
+      "國一｜英文｜112上第三次段考": "原卷聽力15題30分無音檔，未收入；疑慮題1題已移除，本頁滿分68分",
+      "國一｜英文｜113上第三次段考": "原卷聽力15題30分無音檔，未收入；疑慮題2題已移除，本頁滿分66分"
+    };
+    // ==================== 首頁渲染（年級 + 科目 + 學年度三維度篩選） ====================
     function renderHome() {
       document.getElementById("totalBankBadge").textContent = `目前共收錄 ${questionBank.length} 題`;
       updateWrongBadges();
@@ -742,9 +764,10 @@
       questionBank.forEach(item => {
         const sub = normalizeSubject(item.subject);
         const exam = item.exam || "未標註學年度";
-        const key = `${sub}｜${exam}`;
+        const grade = item.grade || "國一";
+        const key = `${grade}｜${sub}｜${exam}`;
         if (!paperMap[key]) {
-          paperMap[key] = { key, subject: sub, exam, school: item.school || "桃園市立瑞坪國中", items: [] };
+          paperMap[key] = { key, grade, subject: sub, exam, school: item.school || "桃園市立瑞坪國中", items: [] };
         }
         paperMap[key].items.push(item);
       });
@@ -758,6 +781,7 @@
       });
 
       const filteredPapers = allPapers.filter(p => {
+        if (selectedGradeFilter !== "ALL" && p.grade !== selectedGradeFilter) return false;
         if (selectedSubjectFilter !== "ALL" && p.subject !== selectedSubjectFilter) return false;
         if (selectedYearFilter !== "ALL" && p.exam !== selectedYearFilter) return false;
         return true;
@@ -803,12 +827,13 @@
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${meta.badgeCls}">
                   ${meta.icon} ${paper.subject}科
                 </span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">${paper.grade}</span>
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
                   ${paper.exam}
                 </span>
               </div>
-              <h4 class="text-base font-black text-slate-800 mt-2.5">${paper.school}｜${paper.exam}（${paper.subject}）</h4>
-              <p class="text-xs text-slate-500 mt-1">共 ${paper.items.length} 題 ・ 滿分 ${totalPts} 分 ・ 依原卷題號完整作答</p>
+              <h4 class="text-base font-black text-slate-800 mt-2.5">${paper.school}｜${paper.grade}｜${paper.exam}（${paper.subject}）</h4>
+              <p class="text-xs text-slate-500 mt-1">共 ${paper.items.length} 題 ・ 本頁滿分 ${totalPts} 分 ・ 依原卷題號完整作答${PAPER_NOTES[paper.key] ? `<br><span class="text-amber-700 font-bold">${PAPER_NOTES[paper.key]}</span>` : ""}</p>
             </div>
             <button onclick="startSinglePaperQuiz('${paper.key}')" class="mt-4 w-full ${meta.btnCls} text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
               <span>📄 開始本份試卷（${paper.items.length} 題）</span>
@@ -819,9 +844,9 @@
       }
 
       // Render cross-paper checkboxes (filtered by selectedSubjectFilter if not ALL, or all papers)
-      const crossPoolPapers = selectedSubjectFilter === "ALL"
-        ? allPapers
-        : allPapers.filter(p => p.subject === selectedSubjectFilter);
+      const crossPoolPapers = allPapers.filter(p =>
+        (selectedGradeFilter === "ALL" || p.grade === selectedGradeFilter) &&
+        (selectedSubjectFilter === "ALL" || p.subject === selectedSubjectFilter));
 
       crossPoolPapers.forEach(paper => {
         const meta = SUBJECT_META[paper.subject] || { icon: "📘" };
@@ -830,7 +855,7 @@
         label.innerHTML = `
           <input type="checkbox" value="${paper.key}" checked class="cross-paper-cb w-4 h-4 text-indigo-600 rounded">
           <div class="text-xs">
-            <div class="font-bold text-slate-800">${meta.icon} ${paper.subject}・${paper.exam}</div>
+            <div class="font-bold text-slate-800">${meta.icon} ${paper.grade}・${paper.subject}・${paper.exam}</div>
             <div class="text-slate-500">共 ${paper.items.length} 題</div>
           </div>
         `;
@@ -839,6 +864,17 @@
     }
 
     function renderFilterTabs() {
+      const gradeContainer = document.getElementById("gradeTabsContainer");
+      const gradeCounts = { ALL: questionBank.length };
+      questionBank.forEach(q => { const g = q.grade || "國一"; gradeCounts[g] = (gradeCounts[g] || 0) + 1; });
+      gradeContainer.innerHTML = ["ALL", "國一", "國二", "國三"].map(g => {
+        const isActive = selectedGradeFilter === g;
+        const label = g === "ALL" ? `全部年級 (${gradeCounts.ALL})` : `${g} (${gradeCounts[g] || 0})`;
+        const cls = isActive
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-700 text-white shadow-xs transition"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        return `<button onclick="setGradeFilter('${g}')" class="${cls}">${label}</button>`;
+      }).join("");
       const subContainer = document.getElementById("subjectTabsContainer");
       const yearContainer = document.getElementById("yearTabsContainer");
 
@@ -878,6 +914,7 @@
       }).join("");
     }
 
+    function setGradeFilter(g) { selectedGradeFilter = g; renderHome(); }
     function setSubjectFilter(sub) {
       selectedSubjectFilter = sub;
       renderHome();
@@ -908,13 +945,13 @@
     // ==================== 啟動測驗 ====================
     function startSinglePaperQuiz(paperKey) {
       const items = questionBank
-        .filter(q => `${normalizeSubject(q.subject)}｜${q.exam || "未標註學年度"}` === paperKey)
-        .sort((a, b) => a.num - b.num);
+        .filter(q => `${q.grade || "國一"}｜${normalizeSubject(q.subject)}｜${q.exam || "未標註學年度"}` === paperKey)
+        .sort((a, b) => (a.seq ?? a.num * 100) - (b.seq ?? b.num * 100));
       if (!items.length) return;
       const sub = normalizeSubject(items[0].subject);
       const exam = items[0].exam || "";
       launchQuiz({
-        title: `【瑞坪國中・${sub}】${exam}（完整試卷）`,
+        title: `【瑞坪國中・${items[0].grade || "國一"}・${sub}】${exam}（完整試卷）`,
         subject: sub,
         type: "single",
         questions: items
@@ -927,7 +964,7 @@
         alert("請至少勾選一份試卷！");
         return;
       }
-      const pool = questionBank.filter(q => selectedKeys.includes(`${normalizeSubject(q.subject)}｜${q.exam || "未標註學年度"}`));
+      const pool = questionBank.filter(q => selectedKeys.includes(`${q.grade || "國一"}｜${normalizeSubject(q.subject)}｜${q.exam || "未標註學年度"}`));
 
       // 題組保護隨機抽題（上限 25 題）
       const blocks = [];
@@ -1752,13 +1789,14 @@
       banner.innerHTML = `⏳ 正在將本次成績同步至 Google 試算表...`;
       banner.className = "max-w-xl mx-auto mb-5 text-xs py-2 px-4 rounded-xl bg-blue-50 text-blue-700";
       try {
+        window.__lastUploadPayload = payload;
         await fetch(gasWebAppUrl, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        banner.innerHTML = `✅ 成績與錯題紀錄已自動上傳至 Google 試算表！`;
+        banner.innerHTML = `☁️ 成績已送出同步至 Google 試算表（${payload.correctCount}/${payload.totalCount} 題・${payload.score100} 分）`;
         banner.className = "max-w-xl mx-auto mb-5 text-xs py-2 px-4 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium";
       } catch (e) {
         banner.innerHTML = `⚠️ 雲端同步發生網路錯誤，成績已保留於本機畫面。`;
@@ -2841,6 +2879,7 @@ ${wrongDetails}
       });
     });
   </script>
+
 
 </body>
 </html>
