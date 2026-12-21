@@ -200,7 +200,7 @@
         </div>
       </div>
 
-      <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm font-bold">📌 國一上第三次段考（112＋113學年五科）：答案為逐題判讀（來源無解答）；英文聽力無音檔未收入；國文國字注音／解釋、數學非選擇題已改為選擇題列入。圖表題附原卷該頁圖。</div>
+      <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-sm font-bold">📌 國一上第三次段考（112＋113學年五科）：答案為逐題判讀（來源無解答）；英文聽力無音檔未收入；國文國字注音／解釋、數學非選擇題已改為選擇題列入。圖表題附該題原圖。</div>
       <!-- 三維度篩選器：年級 + 科目 + 學年度/段考 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div>
@@ -667,7 +667,7 @@
 
       const cloudImages = Object.assign({},
         (window.EXTERNAL_QUESTION_BANK && window.EXTERNAL_QUESTION_BANK.customImages) || {},
-        ...[1,2,3,4,5,6,7,8].map(i => window['RP_PAGE_IMAGES_' + i] || {}));
+        ...[1,2,3,4,5,6,7,8].map(i => window['RP_FIG_IMAGES_' + i] || {}));
 
       const baseQuestions = (cloudQuestions || [...DEFAULT_BANK]).map(q => ({
         ...q,
@@ -1121,7 +1121,7 @@
         let imgHtml = "";
         if (item.imgKey) {
           const localUrl = customImages[item.imgKey];
-          const ghPath = `images/${item.imgKey}.png`;
+          const ghPath = `images/${item.imgKey}.jpg`;
           imgHtml = localUrl
             ? `<div class="my-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center"><img src="${localUrl}" onclick="openLightbox(this.src)" title="點擊放大檢視" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in"/></div>`
             : `<div class="my-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center"><img src="${ghPath}" onclick="openLightbox(this.src)" title="點擊放大檢視" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in" onerror="this.style.display='none'"/></div>`;
@@ -1324,7 +1324,7 @@
 
     function buildSmartImageHtml(item, qIndex) {
       const localDataUrl = customImages[item.imgKey];
-      const githubPath = `images/${item.imgKey}.png`;
+      const githubPath = `images/${item.imgKey}.jpg`;
 
       if (localDataUrl) {
         return `
@@ -1540,7 +1540,7 @@
             </div>
           </div>
           <p class="text-base font-medium text-slate-800 mb-3 whitespace-pre-line">${item.q}</p>
-          ${item.imgKey ? `<div class="my-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center"><img src="${customImages[item.imgKey] || 'images/' + item.imgKey + '.png'}" onclick="openLightbox(this.src)" title="點擊放大檢視" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in" onerror="this.parentElement.style.display='none'"/></div>` : ""}
+          ${item.imgKey ? `<div class="my-2.5 p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-center"><img src="${customImages[item.imgKey] || 'images/' + item.imgKey + '.jpg'}" onclick="openLightbox(this.src)" title="點擊放大檢視" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in" onerror="this.parentElement.style.display='none'"/></div>` : ""}
           <div class="space-y-1.5 mb-3">
             ${item.options.map((opt, oIdx) => {
               let optCls = "text-sm px-3 py-2 rounded-lg border ";
@@ -1622,7 +1622,7 @@
       filtered.forEach(item => {
         const key = item.imgKey || `custom_${item.id}`;
         const localDataUrl = customImages[key];
-        const githubPath = `images/${key}.png`;
+        const githubPath = `images/${key}.jpg`;
         const sub = normalizeSubject(item.subject);
 
         const row = document.createElement("div");
