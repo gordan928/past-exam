@@ -77,7 +77,7 @@ footer{text-align:center;color:#999;font-size:.82rem;margin-top:22px;line-height
 <h1>🌸 Annie 國文考古題</h1>
 <p class="sub">國一上第三次段考・翰林 L7–L10・近兩年各校原卷（5份）</p>
 <div class="card"><p class="intro">114學年翰林版國一上第三次段考五校原卷，一校一卷、原題錄入（選擇題部分；手寫國字注音／解釋題略過並於各卷註明）。答案皆採各校官方解答。</p></div>
-<div class="card" id="pickCard">
+<div class="card" id="pickCard"><p class="intro">⚠️ 作答中切換分頁或視窗會直接交卷。</p>
 <h2>📋 第一步：點選學校考卷</h2>
 <div id="paperList"></div>
 <button class="big" id="startBtn" disabled>請先點選一份考卷</button>
@@ -113,6 +113,24 @@ function fmtTime(sec){sec=Math.max(0,Math.floor(sec));return String(Math.floor(s
 function tickTimer(){$('timer').textContent='⏱ '+fmtTime((Date.now()-startAt)/1000)}
 function startTimer(){stopTimer();finalTimeSpent=null;$('timer').textContent='⏱ 00:00';timerId=setInterval(tickTimer,500)}
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+/* 切換視窗自動交卷 */
+let switchSubmitted=false,guardArmedAt=0,guardSuppress=false;
+function switchAutoSubmit(){
+ const area=$('examArea');
+ if(!cur||checked||switchSubmitted||guardSuppress||!area||area.style.display==='none')return;
+ if(Date.now()-guardArmedAt<1000)return;
+ switchSubmitted=true;
+ if(mode==='verify')checkVerify();else if(mode==='practice')checkPractice();else check();
+ const r=$('result');
+ if(r&&r.style.display!=='none'&&!document.getElementById('switchNote')){
+  const d=document.createElement('p');d.id='switchNote';
+  d.style.cssText='text-align:center;font-weight:800;color:#c0392b';
+  d.textContent='⚠️ 因切換視窗自動交卷';r.prepend(d);}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)switchAutoSubmit()});
+window.addEventListener('blur',switchAutoSubmit);
+function armSwitchGuard(){switchSubmitted=false;guardArmedAt=Date.now();
+ const n=document.getElementById('switchNote');if(n)n.remove();}
+
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function stemHtml(s){return /<(sup|sub|span|br|b|i|u)\b/.test(s)?s:esc(s)}
@@ -164,7 +182,7 @@ function startExam(){
  $('result').style.display='none';$('checkBar').style.display='block';
  $('examTitle').textContent=cur.school+' '+cur.year+' '+SUBJECT+'第三次段考';
  $('examNote').textContent=(cur.version?cur.version+'。':'')+(cur.note||'');
- renderQs();window.scrollTo({top:0});
+ armSwitchGuard();renderQs();window.scrollTo({top:0});
 }
 function backToList(){
  stopTimer();
@@ -208,7 +226,7 @@ function ansText(q){
 function check(){
  const g=gradable();
  const un=g.filter(([q,i])=>answers[i]===undefined).length;
- if(un>0&&!confirm('還有 '+un+' 題未作答，確定對答案？'))return;
+ if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
  checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  let correct=0,got=0,totalPts=0;const wrong=[];const byTag={};
@@ -239,12 +257,12 @@ function check(){
   <button class="ghost" onclick="startExam()">重新作答本卷</button>
   <button class="ghost" onclick="backToList()">換一份考卷</button>`;
  r.scrollIntoView({behavior:'smooth'});
- const payload={quizName:cur.school+' '+cur.year+' '+SUBJECT+' 第三次段考（'+cur.version+'）',
+ const payload={quizName:cur.school+' '+cur.year+' '+SUBJECT+' 第三次段考（'+cur.version+'）'+(switchSubmitted?'・因切換視窗自動交卷':''),
   correctCount:correct,totalCount:g.length,
   rawScore:(Math.round(got*10)/10)+'/'+(Math.round(totalPts*10)/10),
   score100:Math.round(score),timeSpent:fmtTime(finalTimeSpent),
   wrongList:wrong.length?wrong.map(n=>'第'+n+'題').join('、'):'全對'};
- fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+ fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
   .then(()=>$('upMsg').textContent='✅ 成績已上傳到家長試算表')
   .catch(()=>$('upMsg').textContent='⚠️ 成績上傳失敗，請檢查網路後再按一次對答案');
 }
@@ -492,11 +510,11 @@ function startPractice(){
  $('examTitle').textContent='✏️ 錯題類似練習（'+practiceQs.length+' 題）';
  $('examNote').textContent=cur.note+(short.length?'（'+short.join('、')+'，請另去練習網站做同課變式題）':'');
  $('checkBtn').textContent='✨ 對答案（練習）✨';
- renderQs();window.scrollTo({top:0});
+ armSwitchGuard();renderQs();window.scrollTo({top:0});
 }
 function checkPractice(){
  const un=practiceQs.filter((q,i)=>answers[i]===undefined).length;
- if(un>0&&!confirm('還有 '+un+' 題未作答，確定對答案？'))return;
+ if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
  if(practiceChecked)return;practiceChecked=true;checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  let correct=0;const byGroup={};
@@ -573,11 +591,11 @@ function startVerify(){
  $('examTitle').textContent='🎯 錯題驗證（'+verifyQs.length+' 題新題）';
  $('examNote').textContent=cur.note+(skipped.length?'（'+skipped.join('、')+' 找不到別校同概念選擇題，本次略過，請去練習網站做變式題）':'');
  $('checkBtn').textContent='✨ 對答案（驗證）✨';
- renderQs();window.scrollTo({top:0});
+ armSwitchGuard();renderQs();window.scrollTo({top:0});
 }
 function checkVerify(){
  const un=verifyQs.filter((q,i)=>answers[i]===undefined).length;
- if(un>0&&!confirm('還有 '+un+' 題未作答，確定對答案？'))return;
+ if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
  if(verifyChecked)return;verifyChecked=true;checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  const wb=loadWB();let correct=0;const lines=[];
