@@ -180,7 +180,7 @@ function renderQs(){
   if(q.opts&&q.opts.length){
    h+=q.opts.map((o,k)=>`<button class="opt" id="o${i}_${k}" onclick="pick(${i},${k})"><span class="L">${'ABCD'[k]}.</span><span>${stemHtml(o)}${q.optImgs&&q.optImgs[k]?`<img src="${q.optImgs[k]}" onclick="event.stopPropagation();zoom(this)">`:''}</span></button>`).join('');
   }else if(!q.skip){
-   h+=`<input type="text" id="f${i}" placeholder="在這裡填答案" oninput="fillAns(${i},this.value)">`;
+   h+=`<input type="text" id="f${i}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="在這裡填答案" oninput="fillAns(${i},this.value)">`;
   }
   h+=`<div class="exp" id="e${i}"></div></div>`;
   return h;
