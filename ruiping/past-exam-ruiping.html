@@ -171,6 +171,7 @@
 
     <!-- ==================== 首頁模式選擇 ==================== -->
     <section id="homeView" class="space-y-6">
+      <p style="font-weight:700;color:#c0392b">⚠️ 作答中切換分頁或視窗會直接交卷。</p>
 
       <!-- 頂部功能概覽與練習模式切換 -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -1233,8 +1234,20 @@
       launchQuiz({ title: `【瑞坪國中】錯題本專屬測驗${titleSuffix}（共 ${items.length} 題）`, subject: "錯題複習", type: "wrong", questions: items });
     }
 
+    let switchSubmitted = false, guardArmedAt = 0, guardSuppress = false;
+    function switchAutoSubmit() {
+      const qv = document.getElementById("quizView");
+      if (!currentQuizConfig || switchSubmitted || guardSuppress || !qv || qv.classList.contains("hidden")) return;
+      if (Date.now() - guardArmedAt < 1000) return;
+      switchSubmitted = true;
+      submitQuiz();
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) switchAutoSubmit(); });
+    window.addEventListener("blur", switchAutoSubmit);
+
     function launchQuiz(config) {
       currentQuizConfig = config;
+      switchSubmitted = false; guardArmedAt = Date.now();
       currentQuizQuestions = config.questions;
       userAnswers = {};
       flaggedQuestions = {};
@@ -1433,7 +1446,10 @@
     }
 
     function confirmExitQuiz() {
-      if (confirm("確定要離開目前測驗並返回專區首頁嗎？作答紀錄將不會保留。")) {
+      guardSuppress = true;
+      const _ok = confirm("確定要離開目前測驗並返回專區首頁嗎？作答紀錄將不會保留。");
+      guardSuppress = false; guardArmedAt = Date.now();
+      if (_ok) {
         clearInterval(timerInterval);
         goHome();
       }
@@ -1442,7 +1458,7 @@
     // ==================== 交卷計分與雲端同步 ====================
     function submitQuiz() {
       const unanswered = currentQuizQuestions.length - Object.keys(userAnswers).length;
-      if (unanswered > 0 && !confirm(`還有 ${unanswered} 題尚未作答，確定要直接交卷嗎？`)) return;
+      if (unanswered > 0 && !switchSubmitted) { guardSuppress = true; const _ok = confirm(`還有 ${unanswered} 題尚未作答，確定要直接交卷嗎？`); guardSuppress = false; guardArmedAt = Date.now(); if (!_ok) return; }
 
       clearInterval(timerInterval);
 
@@ -1476,7 +1492,7 @@
       document.getElementById("quizView").classList.add("hidden");
       document.getElementById("resultView").classList.remove("hidden");
 
-      document.getElementById("resultTitle").textContent = currentQuizConfig.title;
+      document.getElementById("resultTitle").textContent = currentQuizConfig.title + (switchSubmitted ? "（⚠️ 因切換視窗自動交卷）" : "");
       document.getElementById("resultScore100").textContent = `${score100} 分`;
       document.getElementById("resultRawScore").textContent = `${Number(rawEarned.toFixed(1))} / ${Number(rawTotal.toFixed(1))}`;
       document.getElementById("resultCorrectCount").textContent = `${correctCount} / ${currentQuizQuestions.length}`;
@@ -1489,7 +1505,7 @@
       renderDiagnosticSuite(diagData);
 
       uploadScoreToCloud({
-        quizName: currentQuizConfig.title,
+        quizName: currentQuizConfig.title + (switchSubmitted ? "・因切換視窗自動交卷" : ""),
         correctCount,
         totalCount: currentQuizQuestions.length,
         rawScore: `${Number(rawEarned.toFixed(1))}/${Number(rawTotal.toFixed(1))}`,
