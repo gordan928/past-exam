@@ -240,7 +240,7 @@ function check(){
    else if(answers[i]===k)el.classList.add('wrong');
   });
   const e=$('e'+i);e.style.display='block';
-  e.innerHTML=(ok?'🎉 答對了！':'💡 正確答案：<b>'+esc(ansText(q))+'</b>')+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):'');
+  e.innerHTML=ok?(q.exp?'🎉 答對了！<details><summary style="cursor:pointer;font-weight:700">看解析</summary><b>解析：</b>'+stemHtml(q.exp)+'</details>':'🎉 答對了！'):('💡 正確答案：<b>'+esc(ansText(q))+'</b>'+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):''));
  });
  const score=totalPts?Math.round(got/totalPts*1000)/10:Math.round(correct/g.length*100);
  const weak=Object.entries(byTag).filter(([k,[o,t]])=>o/t<0.7).map(([k])=>k);
@@ -525,7 +525,7 @@ function checkPractice(){
    if((Array.isArray(q.ans)?q.ans:[q.ans]).includes(k))el.classList.add('right');
    else if(answers[i]===k)el.classList.add('wrong');});
   const e=$('e'+i);e.style.display='block';
-  e.innerHTML=(ok?'🎉 答對了！':'💡 正確答案：<b>'+esc(ansText(q))+'</b>')+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):'')
+  e.innerHTML=(ok?(q.exp?'🎉 答對了！<details><summary style="cursor:pointer;font-weight:700">看解析</summary><b>解析：</b>'+stemHtml(q.exp)+'</details>':'🎉 答對了！'):('💡 正確答案：<b>'+esc(ansText(q))+'</b>'+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):'')))
    +'<br><span class="note">來源：'+esc(q._src)+'</span>';
  });
  const score=Math.round(correct/practiceQs.length*100);
@@ -605,7 +605,7 @@ function checkVerify(){
    if((Array.isArray(q.ans)?q.ans:[q.ans]).includes(k))el.classList.add('right');
    else if(answers[i]===k)el.classList.add('wrong');});
   const e=$('e'+i);e.style.display='block';
-  e.innerHTML=(ok?'🎉 答對了！':'💡 正確答案：<b>'+esc(ansText(q))+'</b>')+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):'')
+  e.innerHTML=(ok?(q.exp?'🎉 答對了！<details><summary style="cursor:pointer;font-weight:700">看解析</summary><b>解析：</b>'+stemHtml(q.exp)+'</details>':'🎉 答對了！'):('💡 正確答案：<b>'+esc(ansText(q))+'</b>'+(q.exp?'<br><b>解析：</b>'+stemHtml(q.exp):'')))
    +'<br><span class="note">來源：'+esc(q._src)+'</span>';
   q._entryIds.forEach(id=>{const en=wb.find(x=>x.id===id);if(!en||en.passed)return;
    en.lastVerifyDate=todayStr();
