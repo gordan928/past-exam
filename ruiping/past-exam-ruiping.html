@@ -1567,9 +1567,9 @@
               return `<div class="${optCls}">${opt}</div>`;
             }).join("")}
           </div>
-          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-sm text-slate-700">
+          ${isCorrect ? `<details class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-sm text-slate-700"><summary class="cursor-pointer font-bold text-blue-800">看解析</summary><strong class="text-blue-800">💡 重點解析：</strong>${item.exp}</details>` : `<div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-sm text-slate-700">
             <strong class="text-blue-800">💡 重點解析：</strong>${item.exp}
-          </div>
+          </div>`}
         `;
         container.appendChild(card);
       });
