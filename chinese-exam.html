@@ -72,12 +72,24 @@ details.key summary{cursor:pointer;font-weight:800;color:#e65100}
 .streak{color:#e65100;font-weight:800}
 .wait-note{display:inline-block;background:#fff3e0;color:#e65100;border-radius:999px;padding:2px 14px;font-weight:800;font-size:.9rem}
 footer{text-align:center;color:#999;font-size:.82rem;margin-top:22px;line-height:1.7}
+
+/* 整卷送卷：題號欄 */
+#qNav{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.qnav-btn{min-width:44px;min-height:44px;padding:7px 9px;border:2px solid #ddd;border-radius:12px;background:#fff;color:#666;font:inherit;font-weight:800;cursor:pointer}
+.qnav-btn.answered{border-color:var(--c);background:var(--c);color:#fff}
+.qnav-btn.right{border-color:#43a047;background:#43a047;color:#fff}
+.qnav-btn.wrong{border-color:#e53935;background:#e53935;color:#fff}
+.q{scroll-margin-top:14px}
+.qnav-legend{font-size:.88rem;color:#666;margin:4px 0 0}
+.qnav-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin:0 4px 0 10px;border:2px solid #ddd;background:#fff}
+.qnav-legend i:first-child{margin-left:0}
+.qnav-legend i.a{border-color:var(--c);background:var(--c)}
 </style></head><body>
 <div class="wrap">
 <h1>🌸 Annie 國文考古題</h1>
 <p class="sub">國一上第三次段考・翰林 L7–L10・近兩年各校原卷（5份）</p>
 <div class="card"><p class="intro">114學年翰林版國一上第三次段考五校原卷，一校一卷、原題錄入（選擇題部分；手寫國字注音／解釋題略過並於各卷註明）。答案皆採各校官方解答。</p></div>
-<div class="card" id="pickCard"><p class="intro">⚠️ 作答中切換分頁或視窗會直接交卷。</p>
+<div class="card" id="pickCard"><p class="intro">⚠️ 整卷作答：作答中不公布答案，可用題號欄跳題、改答案，整卷送卷後才對答案看解析。切換分頁或視窗會直接交卷。</p>
 <h2>📋 第一步：點選學校考卷</h2>
 <div id="paperList"></div>
 <button class="big" id="startBtn" disabled>請先點選一份考卷</button>
@@ -93,12 +105,13 @@ footer{text-align:center;color:#999;font-size:.82rem;margin-top:22px;line-height
 <div id="examArea" style="display:none">
 <div class="card"><h2 id="examTitle"></h2><p class="intro" id="examNote"></p>
 <button class="ghost" id="backBtn">← 重新選卷</button></div>
+<div class="card" id="qNavCard"><h2>📋 題號欄</h2><p class="intro">點題號跳到該題；送卷前都可以改答案，送卷後才公布答案與解析。</p><div id="qNav"></div><p class="qnav-legend"><i></i>未作答<i class="a"></i>已作答</p></div>
 <div id="qs"></div>
 <div class="card" id="result" style="display:none"></div>
 </div>
 <footer>家庭自用練習，請勿外傳。試題著作權屬各出題學校，來源註明於各卷說明。<br>成績自動上傳家長試算表「考古題」。</footer>
 </div>
-<div id="checkBar"><div class="inner"><span id="timer">⏱ 00:00</span><span id="prog"></span><button id="checkBtn">✨ 一鍵對答案計分 ✨</button></div></div>
+<div id="checkBar"><div class="inner"><span id="timer">⏱ 00:00</span><span id="prog"></span><button id="checkBtn">📨 整卷送卷（送卷後才對答案）</button></div></div>
 <div id="zoom"><img alt="放大圖"></div>
 <script>
 const SUBJECT='國文';
@@ -127,7 +140,7 @@ function switchAutoSubmit(){
   d.style.cssText='text-align:center;font-weight:800;color:#c0392b';
   d.textContent='⚠️ 因切換視窗自動交卷';r.prepend(d);}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)switchAutoSubmit()});
-let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
+let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked&&document.getElementById('examArea').style.display!=='none')return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
 function armSwitchGuard(){switchSubmitted=false;guardArmedAt=Date.now();
  const n=document.getElementById('switchNote');if(n)n.remove();}
 
@@ -191,7 +204,7 @@ function backToList(){
 }
 function renderQs(){
  $('qs').innerHTML=cur.questions.map((q,i)=>{
-  let h=`<div class="q"><span class="tag">第 ${esc(q.n)} 題${q.tag?'・'+esc(q.tag):''}${q.pts?'・'+q.pts+'分':''}</span>`
+  let h=`<div class="q" id="qcard${i}"><span class="tag">第 ${esc(q.n)} 題${q.tag?'・'+esc(q.tag):''}${q.pts?'・'+q.pts+'分':''}</span>`
    +(mode!=='exam'||q.groupExam?groupHtml(q):'')
    +`<div class="stem">${stemHtml(q.stem)}</div>`;
   if(q.img)h+=`<img class="fig" src="${q.img}" alt="第${esc(q.n)}題附圖" onclick="zoom(this)"><div class="hint">👆 點圖可放大</div>`;
@@ -203,6 +216,7 @@ function renderQs(){
   h+=`<div class="exp" id="e${i}"></div></div>`;
   return h;
  }).join('');
+ renderQNav();
  prog();
 }
 function pick(i,k){
@@ -212,7 +226,37 @@ function pick(i,k){
 }
 function fillAns(i,v){if(checked)return;if(v.trim())answers[i]=v;else delete answers[i];prog()}
 function gradable(){return cur.questions.map((q,i)=>[q,i]).filter(([q])=>!q.skip)}
-function prog(){$('prog').textContent='已作答 '+Object.keys(answers).length+' / '+gradable().length}
+function qLabel(q,i){ /* 原卷分段重號時改用整卷順序號，避免題號欄/未答清單重複 */
+ if(mode!=='exam')return i+1;
+ const g=gradable(), seen=new Set();
+ const hasDup=g.some(([x])=>seen.has(String(x.n))||!seen.add(String(x.n)));
+ return hasDup?(g.findIndex(([x,j])=>j===i)+1):q.n;
+}
+function renderQNav(){
+ const nav=$('qNav');if(!nav)return;
+ nav.innerHTML=gradable().map(([q,i])=>'<button type="button" class="qnav-btn" id="qnav'+i+'" onclick="jumpQ('+i+')" title="第 '+esc(qLabel(q,i))+' 題'+(String(qLabel(q,i))!==String(q.n)?'（原卷第 '+esc(q.n)+' 題）':'')+'・未作答">'+esc(qLabel(q,i))+'</button>').join('');
+}
+function jumpQ(i){const el=$('qcard'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function prog(){
+ $('prog').textContent='已作答 '+Object.keys(answers).length+' / '+gradable().length;
+ gradable().forEach(([q,i])=>{
+  const b=$('qnav'+i);if(!b)return;
+  const done=answers[i]!==undefined;
+  b.classList.toggle('answered',done&&!checked);
+  b.classList.toggle('right',!!checked&&isOk(q,answers[i]));
+  b.classList.toggle('wrong',!!checked&&!isOk(q,answers[i]));
+  b.title='第 '+qLabel(q,i)+' 題'+(String(qLabel(q,i))!==String(q.n)?'（原卷第 '+q.n+' 題）':'')+'・'+(checked?(isOk(q,answers[i])?'答對':'答錯／未作答'):(done?'已作答':'未作答'));
+ });
+}
+function confirmSubmit(list){
+ if(switchSubmitted)return true;
+ const un=list.filter(([q,i])=>answers[i]===undefined);
+ const msg=un.length
+  ? '還有 '+un.length+' 題未作答：第 '+un.map(([q,i])=>qLabel(q,i)).join('、')+' 題\n確定整卷送卷？送卷後才公布答案與解析，未作答的題目會以答錯計算。'
+  : '全部題目都已作答。\n確定整卷送卷？送卷後才公布答案與解析。';
+ guardSuppress=true;const _ok=confirm(msg);guardSuppress=false;guardArmedAt=Date.now();
+ return _ok;
+}
 function normAns(s){return String(s).trim().toLowerCase().replace(/\s+/g,' ').replace(/[－−]/g,'-').replace(/＋/g,'+').replace(/＝/g,'=')}
 function isOk(q,v){
  if(v===undefined||v==='')return false;
@@ -225,8 +269,7 @@ function ansText(q){
 }
 function check(){
  const g=gradable();
- const un=g.filter(([q,i])=>answers[i]===undefined).length;
- if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
+ if(!confirmSubmit(g))return;
  checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  let correct=0,got=0,totalPts=0;const wrong=[];const byTag={};
@@ -247,6 +290,7 @@ function check(){
  const rows=Object.entries(byTag).sort((a,b)=>(a[1][0]/a[1][1])-(b[1][0]/b[1][1]))
   .map(([k,[o,t]])=>{const pct=Math.round(o/t*100);
    return `<tr><td>${esc(k)}</td><td>${o}/${t} 題</td><td><div class="bar"><i style="width:${pct}%"></i></div></td><td>${pct}%</td></tr>`}).join('');
+ prog();
  const r=$('result');r.style.display='block';
  r.innerHTML=`<div class="score">${score} 分</div>
   <p style="text-align:center">答對 ${correct} / ${g.length} 題${wrong.length?'；錯題：第 '+wrong.join('、')+' 題':'；全對，太厲害了！🏆'}</p>
@@ -264,7 +308,7 @@ function check(){
   wrongList:wrong.length?wrong.map(n=>'第'+n+'題').join('、'):'全對'};
  fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
   .then(()=>$('upMsg').textContent='✅ 成績已上傳到家長試算表')
-  .catch(()=>$('upMsg').textContent='⚠️ 成績上傳失敗，請檢查網路後再按一次對答案');
+  .catch(()=>$('upMsg').textContent='⚠️ 成績上傳失敗，請檢查網路後再按一次整卷送卷');
 }
 function zoom(el){const z=$('zoom');z.querySelector('img').src=el.src;z.style.display='flex'}
 $('zoom').onclick=e=>{e.currentTarget.style.display='none'};
@@ -509,12 +553,11 @@ function startPractice(){
  $('examArea').style.display='block';$('result').style.display='none';$('checkBar').style.display='block';
  $('examTitle').textContent='✏️ 錯題類似練習（'+practiceQs.length+' 題）';
  $('examNote').textContent=cur.note+(short.length?'（'+short.join('、')+'，請另去練習網站做同課變式題）':'');
- $('checkBtn').textContent='✨ 對答案（練習）✨';
+ $('checkBtn').textContent='📨 整卷送卷（練習，送卷後才對答案）';
  armSwitchGuard();renderQs();window.scrollTo({top:0});
 }
 function checkPractice(){
- const un=practiceQs.filter((q,i)=>answers[i]===undefined).length;
- if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
+ if(!confirmSubmit(practiceQs.map((q,i)=>[q,i])))return;
  if(practiceChecked)return;practiceChecked=true;checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  let correct=0;const byGroup={};
@@ -530,6 +573,7 @@ function checkPractice(){
  });
  const score=Math.round(correct/practiceQs.length*100);
  const lines=Object.entries(byGroup).map(([g,[o,t]])=>'<div class="wb-item"><b>'+esc(g)+'</b>：練習答對 '+o+' / '+t+' 題</div>').join('');
+ prog();
  const r=$('result');r.style.display='block';
  r.innerHTML='<div class="score">'+score+' 分</div>'
   +'<p style="text-align:center">錯題類似練習答對 '+correct+' / '+practiceQs.length+' 題・⏱ 用時 '+fmtTime(finalTimeSpent)+'</p>'
@@ -590,12 +634,11 @@ function startVerify(){
  $('examArea').style.display='block';$('result').style.display='none';$('checkBar').style.display='block';
  $('examTitle').textContent='🎯 錯題驗證（'+verifyQs.length+' 題新題）';
  $('examNote').textContent=cur.note+(skipped.length?'（'+skipped.join('、')+' 找不到別校同概念選擇題，本次略過，請去練習網站做變式題）':'');
- $('checkBtn').textContent='✨ 對答案（驗證）✨';
+ $('checkBtn').textContent='📨 整卷送卷（驗證，送卷後才對答案）';
  armSwitchGuard();renderQs();window.scrollTo({top:0});
 }
 function checkVerify(){
- const un=verifyQs.filter((q,i)=>answers[i]===undefined).length;
- if(un>0&&!switchSubmitted){guardSuppress=true;const _ok=confirm('還有 '+un+' 題未作答，確定對答案？');guardSuppress=false;guardArmedAt=Date.now();if(!_ok)return;}
+ if(!confirmSubmit(verifyQs.map((q,i)=>[q,i])))return;
  if(verifyChecked)return;verifyChecked=true;checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
  const wb=loadWB();let correct=0;const lines=[];
@@ -617,6 +660,7 @@ function checkVerify(){
  });
  saveWB(wb);
  const score=Math.round(correct/verifyQs.length*100);
+ prog();
  const r=$('result');r.style.display='block';
  r.innerHTML='<div class="score">'+score+' 分</div>'
   +'<p style="text-align:center">錯題驗證（新題）答對 '+correct+' / '+verifyQs.length+' 題・⏱ 用時 '+fmtTime(finalTimeSpent)+'</p>'
@@ -627,13 +671,13 @@ function checkVerify(){
  renderWrongBook();
 }
 const _origBack=backToList;
-backToList=function(){mode='exam';$('checkBtn').textContent='✨ 一鍵對答案計分 ✨';
+backToList=function(){mode='exam';$('checkBtn').textContent='📨 整卷送卷（送卷後才對答案）';
  $('wrongBookCard').style.display='block';_origBack();renderWrongBook();};
 $('backBtn').onclick=backToList;
 $('verifyBtn').onclick=startVerify;
 $('practiceBtn').onclick=startPractice;
 const _origStart=startExam;
-startExam=function(){mode='exam';$('checkBtn').textContent='✨ 一鍵對答案計分 ✨';
+startExam=function(){mode='exam';$('checkBtn').textContent='📨 整卷送卷（送卷後才對答案）';
  $('wrongBookCard').style.display='none';_origStart();};
 $('startBtn').onclick=startExam;
 renderWrongBook();
