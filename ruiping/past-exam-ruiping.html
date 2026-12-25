@@ -187,10 +187,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
             <button id="modeExamBtn" onclick="setPracticeMode('exam')" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-700 text-white shadow-sm transition">
-              📝 正式模擬考（交卷算分）
-            </button>
-            <button id="modeInstantBtn" onclick="setPracticeMode('instant')" class="px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">
-              ⚡ 即時練習（邊寫邊看詳解）
+              📝 整卷作答（送卷後才對答案）
             </button>
           </div>
 
@@ -273,7 +270,7 @@
             <div id="timerDisplay" class="text-sm font-mono font-bold text-indigo-700">00:00</div>
           </div>
           <button id="submitQuizBtn" onclick="submitQuiz()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition text-sm">
-            ✅ 交卷並計分
+            📨 整卷送卷並計分
           </button>
           <button onclick="confirmExitQuiz()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium px-3 py-2 rounded-xl text-sm">
             離開
@@ -929,16 +926,10 @@
     }
 
     function setPracticeMode(mode) {
-      currentPracticeMode = mode;
+      mode = "exam"; /* 整卷送卷：不提供逐題即時公布 */
+      currentPracticeMode = "exam";
       const examBtn = document.getElementById("modeExamBtn");
-      const instantBtn = document.getElementById("modeInstantBtn");
-      if (mode === "exam") {
-        examBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-700 text-white shadow-sm transition";
-        instantBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
-      } else {
-        instantBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold bg-amber-500 text-white shadow-sm transition";
-        examBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition";
-      }
+      if (examBtn) examBtn.className = "px-3 py-1.5 rounded-lg text-sm font-bold bg-indigo-700 text-white shadow-sm transition";
     }
 
     function toggleAllCrossPapers(checked) {
@@ -1096,7 +1087,7 @@
           <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center space-y-3">
             <div class="text-5xl">🎉</div>
             <h3 class="text-lg font-bold text-slate-800">目前沒有任何瑞坪國中錯題紀錄！</h3>
-            <p class="text-sm text-slate-500">只要在模擬考或即時練習中答錯題目，系統就會自動將它收錄到這裡方便隨時複習。</p>
+            <p class="text-sm text-slate-500">只要在整卷送卷後有答錯的題目，系統就會自動將它收錄到這裡方便隨時複習。</p>
             <button onclick="goHome()" class="mt-2 bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-5 py-2.5 rounded-xl text-sm">
               前往進行測驗
             </button>
@@ -1234,7 +1225,7 @@
       launchQuiz({ title: `【瑞坪國中】錯題本專屬測驗${titleSuffix}（共 ${items.length} 題）`, subject: "錯題複習", type: "wrong", questions: items });
     }
 
-    let switchSubmitted = false, guardArmedAt = 0, guardSuppress = false;
+    let switchSubmitted = false, guardArmedAt = 0, guardSuppress = false, quizSubmitted = false;
     function switchAutoSubmit() {
       const qv = document.getElementById("quizView");
       if (!currentQuizConfig || switchSubmitted || guardSuppress || !qv || qv.classList.contains("hidden")) return;
@@ -1243,10 +1234,13 @@
       submitQuiz();
     }
     document.addEventListener("visibilitychange", () => { if (document.hidden) switchAutoSubmit(); });
-    let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
+    let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig&&typeof quizSubmitted!=='undefined'&&!quizSubmitted&&!document.getElementById('quizView').classList.contains('hidden'))return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
 
     function launchQuiz(config) {
       currentQuizConfig = config;
+      currentPracticeMode = "exam"; /* 整卷送卷：單卷／跨卷／錯題／弱點特訓一律送卷後才公布 */
+      quizSubmitted = false;
+      const _sb = document.getElementById("submitQuizBtn"); if (_sb) _sb.disabled = false;
       switchSubmitted = false; guardArmedAt = Date.now();
       currentQuizQuestions = config.questions;
       userAnswers = {};
@@ -1260,8 +1254,7 @@
 
       document.getElementById("quizTitle").textContent = config.title;
       document.getElementById("quizSubjectTag").textContent = `${config.subject}科`;
-      document.getElementById("quizModeTag").textContent =
-        currentPracticeMode === "exam" ? "📝 正式模擬考（交卷算分）" : "⚡ 即時練習（邊寫邊看詳解）";
+      document.getElementById("quizModeTag").textContent = "📝 整卷作答（點題號跳題、可改答案，送卷後才公布答案與解析）";
 
       renderQuestions();
       renderAnswerSheet();
@@ -1328,7 +1321,6 @@
           <p class="text-base md:text-lg font-medium text-slate-800 leading-relaxed mb-4 whitespace-pre-line">${item.q}</p>
           ${imageBlockHtml}
           <div class="space-y-2.5" id="opts-wrap-${index}">${optionsHtml}</div>
-          <div id="instant-exp-${index}" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm"></div>
         `;
         container.appendChild(card);
       });
@@ -1365,51 +1357,20 @@
     }
 
     function selectOption(qIndex, optIdx) {
-      if (currentPracticeMode === "instant" && userAnswers[qIndex] !== undefined) return;
+      if (quizSubmitted) return;
+      /* 整卷作答：只標記所選，不公布對錯、不鎖答案，送卷前可改 */
       userAnswers[qIndex] = optIdx;
-
-      const item = currentQuizQuestions[qIndex];
       const wrap = document.getElementById(`opts-wrap-${qIndex}`);
       const buttons = wrap.querySelectorAll("button");
-
       buttons.forEach((btn, idx) => {
         btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-200 transition flex items-start gap-3 text-sm md:text-base";
         const badge = btn.querySelector(".opt-badge");
         badge.className = "w-6 h-6 rounded-full border border-slate-300 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 opt-badge";
-
-        if (currentPracticeMode === "exam") {
-          if (idx === optIdx) {
-            btn.classList.add("border-indigo-500", "bg-indigo-50", "font-medium");
-            badge.classList.add("bg-indigo-700", "text-white", "border-indigo-700");
-          }
-        } else {
-          if (idx === item.ans) {
-            btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900", "font-bold");
-            badge.classList.add("bg-emerald-600", "text-white", "border-emerald-600");
-          } else if (idx === optIdx && optIdx !== item.ans) {
-            btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
-            badge.classList.add("bg-rose-600", "text-white", "border-rose-600");
-          }
+        if (idx === optIdx) {
+          btn.classList.add("border-indigo-500", "bg-indigo-50", "font-medium");
+          badge.classList.add("bg-indigo-700", "text-white", "border-indigo-700");
         }
       });
-
-      if (currentPracticeMode === "instant") {
-        const expBox = document.getElementById(`instant-exp-${qIndex}`);
-        const isCorrect = optIdx === item.ans;
-        if (!isCorrect) {
-          recordWrongQuestion(item.id, optIdx);
-        } else if (currentQuizConfig && currentQuizConfig.type === "wrong") {
-          removeWrongQuestion(item.id);
-        }
-        expBox.classList.remove("hidden");
-        expBox.innerHTML = `
-          <div class="font-bold ${isCorrect ? "text-emerald-700" : "text-rose-700"} mb-1">
-            ${isCorrect ? "✅ 答對了！" : `❌ 答錯了！正確答案是 (${["A","B","C","D"][item.ans]})（已自動加入錯題複習）`}
-          </div>
-          <div class="text-slate-600 leading-relaxed"><strong>重點解析：</strong>${item.exp}</div>
-        `;
-      }
-
       renderAnswerSheet();
       updateProgress();
       typesetMath();
@@ -1424,11 +1385,18 @@
       renderAnswerSheet();
     }
 
+    function sheetLabel(item, idx) { /* 原卷分段重號時改用整卷順序號 */
+      const label = item.displayNum || item.num;
+      const seen = new Set();
+      const hasDup = currentQuizQuestions.some(x => { const k = String(x.displayNum || x.num); if (seen.has(k)) return true; seen.add(k); return false; });
+      return hasDup ? idx + 1 : label;
+    }
+
     function renderAnswerSheet() {
       const grid = document.getElementById("answerSheetGrid");
       grid.innerHTML = "";
       currentQuizQuestions.forEach((item, idx) => {
-        const displayNum = item.displayNum || item.num;
+        const displayNum = sheetLabel(item, idx);
         const btn = document.createElement("button");
         btn.textContent = displayNum;
         let cls = "h-8 rounded-lg text-xs font-bold transition ";
@@ -1436,6 +1404,8 @@
         else if (userAnswers[idx] !== undefined) cls += "bg-indigo-600 text-white";
         else cls += "bg-slate-100 text-slate-600 hover:bg-slate-200";
         btn.className = cls;
+        if (flaggedQuestions[idx] && userAnswers[idx] !== undefined) btn.style.outline = "2px solid #4f46e5";
+        btn.title = `第 ${displayNum} 題${String(displayNum) !== String(item.num) ? `（原卷第 ${item.num} 題）` : ""}・${userAnswers[idx] !== undefined ? "已作答" : "未作答"}${flaggedQuestions[idx] ? "・待確認" : ""}`;
         btn.onclick = () => document.getElementById(`q-card-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
         grid.appendChild(btn);
       });
@@ -1457,8 +1427,19 @@
 
     // ==================== 交卷計分與雲端同步 ====================
     function submitQuiz() {
-      const unanswered = currentQuizQuestions.length - Object.keys(userAnswers).length;
-      if (unanswered > 0 && !switchSubmitted) { guardSuppress = true; const _ok = confirm(`還有 ${unanswered} 題尚未作答，確定要直接交卷嗎？`); guardSuppress = false; guardArmedAt = Date.now(); if (!_ok) return; }
+      if (quizSubmitted) return;
+      if (!switchSubmitted) {
+        const unList = currentQuizQuestions
+          .map((item, idx) => userAnswers[idx] === undefined ? sheetLabel(item, idx) : null)
+          .filter(v => v !== null);
+        const msg = unList.length
+          ? `還有 ${unList.length} 題未作答：第 ${unList.join("、")} 題\n確定整卷送卷？送卷後才公布答案與解析，未作答的題目會以答錯計算。`
+          : "全部題目都已作答。\n確定整卷送卷？送卷後才公布答案與解析。";
+        guardSuppress = true; const _ok = confirm(msg); guardSuppress = false; guardArmedAt = Date.now();
+        if (!_ok) return;
+      }
+      quizSubmitted = true;
+      const _sb = document.getElementById("submitQuizBtn"); if (_sb) _sb.disabled = true;
 
       clearInterval(timerInterval);
 
