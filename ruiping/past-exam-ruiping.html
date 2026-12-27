@@ -411,9 +411,13 @@
       <div id="tabReview" class="hidden space-y-4">
         <div class="flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-5 py-3">
           <span class="text-sm font-bold text-slate-700">📝 本次試卷逐題對照與詳解</span>
-          <button id="reviewWrongOnlyBtn" onclick="toggleReviewFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-4 py-1.5 rounded-xl text-xs transition">
-            🔍 只看錯題檢討
-          </button>
+          <span class="flex items-center gap-2 flex-wrap">
+            <b class="text-xs text-slate-600">檢討篩選：</b>
+            <button data-rf="all" onclick="setReviewFilter('all')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-xl text-xs transition">全部</button>
+            <button data-rf="correct" onclick="setReviewFilter('correct')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs transition">✅ 對的</button>
+            <button data-rf="wrong" onclick="setReviewFilter('wrong')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold px-3 py-1.5 rounded-xl text-xs transition">❌ 錯的</button>
+            <span id="reviewFilterCount" class="text-xs text-slate-500"></span>
+          </span>
         </div>
         <div id="reviewContainer" class="space-y-4"></div>
       </div>
@@ -627,7 +631,7 @@
     let flaggedQuestions = {};
     let timerInterval = null;
     let secondsElapsed = 0;
-    let showWrongOnlyInReview = false;
+    let reviewFilterMode = 'all'; /* 全部/對的/錯的（2026-12-27） */
 
     const STORAGE_KEYS = {
       BANK: "ruiping_bank_preview_v1",
@@ -1498,10 +1502,12 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function toggleReviewFilter() {
-      showWrongOnlyInReview = !showWrongOnlyInReview;
-      document.getElementById("reviewWrongOnlyBtn").textContent = showWrongOnlyInReview ? "📋 顯示全部題目" : "🔍 只看錯題檢討";
+    function setReviewFilter(f) {
+      reviewFilterMode = f;
       renderReviewList();
+      const c = document.getElementById("reviewFilterCount");
+      if (c) c.textContent = "顯示 " + document.getElementById("reviewContainer").children.length + " / " + currentQuizQuestions.length + " 題";
+      document.querySelectorAll("[data-rf]").forEach(b => b.style.outline = (b.dataset.rf === f ? "3px solid #888" : ""));
     }
 
     function renderReviewList() {
@@ -1511,7 +1517,8 @@
       currentQuizQuestions.forEach((item, idx) => {
         const userAns = userAnswers[idx];
         const isCorrect = userAns === item.ans;
-        if (showWrongOnlyInReview && isCorrect) return;
+        if (reviewFilterMode === 'wrong' && isCorrect) return;
+        if (reviewFilterMode === 'correct' && !isCorrect) return;
 
         const displayNum = item.displayNum || item.num;
         const sub = normalizeSubject(item.subject);
@@ -2439,6 +2446,7 @@
               <div class="text-sm text-rose-900 bg-rose-50/70 rounded-xl p-3 border border-rose-100">
                 <strong>⚡ 常見失分陷阱：</strong>${g.trap}
               </div>
+              ${c.wrongItems.length ? `<div class="text-sm bg-amber-50/70 border border-amber-100 rounded-xl p-3"><strong class="text-amber-900">📌 原錯題（${c.wrongItems.length} 題）</strong>${c.wrongItems.map(w => { const item = w.item; return `<div class="border-t border-dashed border-amber-200 mt-2 pt-2">${item.group ? `<div class="text-xs bg-white/70 border-l-2 border-amber-400 p-2 rounded-r-lg whitespace-pre-line mb-2">${item.group}</div>` : ""}<p class="font-medium whitespace-pre-line">第 ${w.displayNum} 題：${item.q}</p>${item.imgKey ? `<div class="my-2 text-center"><img src="${customImages[item.imgKey] || 'images/' + item.imgKey + '.jpg'}" onclick="openLightbox(this.src)" class="max-h-56 mx-auto rounded-lg object-contain cursor-zoom-in" onerror="this.parentElement.style.display='none'"/></div>` : ""}<div class="space-y-1 my-2">${item.options.map((opt, oIdx) => `<div class="px-3 py-1.5 rounded-lg border ${oIdx === item.ans ? "bg-emerald-50 border-emerald-300 font-bold" : (oIdx === w.userAns ? "bg-rose-50 border-rose-300 line-through" : "bg-white border-slate-100")}">${opt}${oIdx === item.ans ? " ✅ 正確答案" : (oIdx === w.userAns ? " ❌ 你的答案" : "")}</div>`).join("")}</div><div class="text-slate-700"><strong>💡 解析：</strong>${item.exp || ""}</div></div>`; }).join("")}</div>` : ""}
               <div class="text-sm text-slate-700">
                 <strong class="text-slate-900 block mb-1">✅ 3 步驟補強行動：</strong>
                 <ol class="list-decimal list-inside space-y-1 text-slate-600">
