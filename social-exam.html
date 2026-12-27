@@ -267,15 +267,38 @@ function ansText(q){
  if(q.opts&&q.opts.length)return (Array.isArray(q.ans)?q.ans:[q.ans]).map(a=>'ABCD'[a]).join('、');
  return q.ansText||'';
 }
+
+/* 原錯題帶出＋逐題檢討篩選（2026-12-27） */
+function origOptsHtml(q,i){
+ if(q.opts&&q.opts.length)return '<div style="margin:6px 0">'+q.opts.map((o,k)=>{
+  const isAns=(Array.isArray(q.ans)?q.ans:[q.ans]).includes(k), mine=answers[i]===k;
+  return '<div style="padding:4px 8px;border-radius:8px;margin:3px 0;'+(isAns?'background:#e6f7ec;font-weight:700':mine?'background:#fdecec;text-decoration:line-through':'background:#f6f6f6')+'">'+'ABCD'[k]+'. '+stemHtml(o)+(isAns?' ✅ 正確答案':mine?' ❌ 你的答案':'')+'</div>'}).join('')+'</div>';
+ return '<p>你的答案：<b>'+esc(answers[i]===undefined?'未作答':String(answers[i]))+'</b>｜正確答案：<b>'+esc(ansText(q))+'</b></p>';
+}
+function reviewFilterHtml(correct,total){
+ return '<h2>📝 逐題檢討</h2><p><b>檢討篩選：</b>'
+ +'<button class="ghost" data-rf="all" onclick="setReviewFilter(\'all\',this)">全部（'+total+'）</button> '
+ +'<button class="ghost" data-rf="correct" onclick="setReviewFilter(\'correct\',this)">✅ 對的（'+correct+'）</button> '
+ +'<button class="ghost" data-rf="wrong" onclick="setReviewFilter(\'wrong\',this)">❌ 錯的（'+(total-correct)+'）</button> '
+ +'<span id="reviewFilterCount">顯示 '+total+' / '+total+' 題</span></p>';
+}
+function setReviewFilter(f,btn){
+ let shown=0,total=0;
+ document.querySelectorAll('#qs .q[data-result]').forEach(el=>{total++;
+  const show=(f==='all'||el.dataset.result===f);el.style.display=show?'':'none';if(show)shown++;});
+ const c=$('reviewFilterCount');if(c)c.textContent='顯示 '+shown+' / '+total+' 題';
+ document.querySelectorAll('[data-rf]').forEach(b=>b.style.outline=(b===btn?'3px solid #888':''));
+}
 function check(){
  const g=gradable();
  if(!confirmSubmit(g))return;
  checked=true;
  if(finalTimeSpent===null){finalTimeSpent=Math.round((Date.now()-startAt)/1000);stopTimer();$('timer').textContent='⏱ '+fmtTime(finalTimeSpent)}
- let correct=0,got=0,totalPts=0;const wrong=[];const byTag={};
+ let correct=0,got=0,totalPts=0;const wrong=[];const byTag={};const wrongByTag={};
  g.forEach(([q,i])=>{
   const ok=isOk(q,answers[i]);const pts=q.pts||0;totalPts+=pts;
-  if(ok){correct++;got+=pts}else wrong.push(q.n);
+  const qc=$('qcard'+i);if(qc){qc.dataset.result=ok?'correct':'wrong';qc.style.display='';}
+  if(ok){correct++;got+=pts}else{wrong.push(q.n);const wt=q.tag||'未分類';(wrongByTag[wt]=wrongByTag[wt]||[]).push([q,i]);}
   const t=q.tag||'未分類';byTag[t]=byTag[t]||[0,0];byTag[t][1]++;if(ok)byTag[t][0]++;
   if(q.opts&&q.opts.length)q.opts.forEach((_,k)=>{
    const el=$('o'+i+'_'+k);el.classList.remove('sel');
@@ -290,13 +313,18 @@ function check(){
  const rows=Object.entries(byTag).sort((a,b)=>(a[1][0]/a[1][1])-(b[1][0]/b[1][1]))
   .map(([k,[o,t]])=>{const pct=Math.round(o/t*100);
    return `<tr><td>${esc(k)}</td><td>${o}/${t} 題</td><td><div class="bar"><i style="width:${pct}%"></i></div></td><td>${pct}%</td></tr>`}).join('');
+ const weakHtml=weak.map(k=>'<div class="wrong-item"><b>🎯 不熟概念：'+esc(k)+'</b><div><b>📌 原錯題（'+(wrongByTag[k]||[]).length+' 題）</b>'
+   +(wrongByTag[k]||[]).map(([q,i])=>groupHtml(q)+'<div class="stem">第 '+esc(q.n)+' 題：'+stemHtml(q.stem)+'</div>'
+    +(q.img?'<img class="fig" src="'+q.img+'" alt="原題附圖" onclick="zoom(this)">':'')+origOptsHtml(q,i)
+    +(q.exp?'<details class="key"><summary>🔑 解析</summary><div>'+stemHtml(q.exp)+'</div></details>':'')).join('')+'</div></div>').join('');
  prog();
  const r=$('result');r.style.display='block';
  r.innerHTML=`<div class="score">${score} 分</div>
   <p style="text-align:center">答對 ${correct} / ${g.length} 題${wrong.length?'；錯題：第 '+wrong.join('、')+' 題':'；全對，太厲害了！🏆'}</p>
   <p style="text-align:center;font-weight:800;color:var(--dark)">⏱ 總用時 ${fmtTime(finalTimeSpent)}（${Math.floor(finalTimeSpent/60)} 分 ${finalTimeSpent%60} 秒）</p>
   <h2>📊 弱點統計</h2><table>${rows}</table>
-  ${weak.length?'<p>🔍 優先加強（正確率&lt;70%）：<b>'+esc(weak.join('、'))+'</b></p>':'<p>🌟 全部項目都達標！</p>'}
+  ${weak.length?'<p>🔍 優先加強（正確率&lt;70%）：<b>'+esc(weak.join('、'))+'</b></p>'+weakHtml:'<p>🌟 全部項目都達標！</p>'}
+  ${reviewFilterHtml(correct,g.length)}
   <p class="note" id="upMsg">成績上傳中…</p>
   <button class="ghost" onclick="startExam()">重新作答本卷</button>
   <button class="ghost" onclick="backToList()">換一份考卷</button>`;
@@ -377,9 +405,10 @@ function afterExamCheck(){
       +'<div class="reason-row"><b>我錯在哪？</b><br>'
       +REASONS.map(rs=>'<button class="reason-btn'+(e&&e.reason===rs?' sel':'')+'" onclick="setReason(\''+w.entryId.replace(/'/g,"\\'")+'\',\''+rs+'\',this)">'+rs+'</button>').join('')
       +'</div>'
-      +groupHtml(w.q)
+      +'<div><b>📌 原錯題</b></div>'+groupHtml(w.q)
       +'<div class="stem">'+stemHtml(w.q.stem)+'</div>'
       +(w.q.img?'<img class="fig" src="'+w.q.img+'" alt="原題附圖" onclick="zoom(this)"><div class="hint">👆 點圖可放大</div>':'')
+      +origOptsHtml(w.q,w.i)
       +'<details class="key"><summary>🔑 解析關鍵線索</summary><div>正確答案：<b>'+esc(ansText(w.q))+'</b>'
       +(w.q.exp?'<br>'+stemHtml(w.q.exp):'')+'</div></details>'
       +'<div class="wrong-links"><a href="'+PRACTICE_URL+'" target="_blank" rel="noopener">🧪 去練習網站做同課變式題</a>'
